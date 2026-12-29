@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSpec 使用手冊</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-panel: #171a23;
+    --bg-code: #1d2130;
+    --border: #2a2f3d;
+    --text: #e4e7ef;
+    --text-dim: #9aa1b4;
+    --accent: #6ea8fe;
+    --accent-2: #7ee6c1;
+    --warn: #f7c873;
+    --danger: #f28b82;
+    --added: #7ee6c1;
+    --modified: #f7c873;
+    --removed: #f28b82;
+    font-family: -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    line-height: 1.75;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 18px;
+    border-right: 1px solid var(--border);
+  }
+  nav h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin: 20px 0 8px;
+  }
+  nav h2:first-child { margin-top: 0; }
+  nav a {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  nav a:hover { background: var(--bg-panel); color: var(--accent); }
+  main { padding: 40px 48px 100px; min-width: 0; }
+  header.hero {
+    padding: 8px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  header.hero h1 { font-size: 32px; margin: 0 0 10px; }
+  header.hero p { color: var(--text-dim); font-size: 16px; max-width: 640px; margin: 0; }
+  section { margin-bottom: 56px; scroll-margin-top: 20px; }
+  section h2 {
+    font-size: 22px;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-bottom: 18px;
+  }
+  section h3 { font-size: 17px; color: var(--accent-2); margin: 28px 0 10px; }
+  p { color: var(--text); }
+  .lead { color: var(--text-dim); }
+  code {
+    background: var(--bg-code);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--accent-2);
+    font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+  }
+  pre code { background: none; padding: 0; color: var(--text); }
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 16px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--text-dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  td code { white-space: nowrap; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    margin-right: 6px;
+  }
+  .tag.added { background: rgba(126,230,193,0.15); color: var(--added); }
+  .tag.modified { background: rgba(247,200,115,0.15); color: var(--modified); }
+  .tag.removed { background: rgba(242,139,130,0.15); color: var(--removed); }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 18px 0;
+    font-size: 14px;
+  }
+  .flow .step {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    white-space: nowrap;
+  }
+  .flow .arrow { color: var(--text-dim); }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(110,168,254,0.08);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .callout.tip { border-color: var(--accent-2); background: rgba(126,230,193,0.08); }
+  .callout.warn { border-color: var(--warn); background: rgba(247,200,115,0.08); }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 24px; }
+  }
+  footer {
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    padding: 30px 0;
+    border-top: 1px solid var(--border);
+  }
+  a.ext { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>導覽</h2>
+  <a href="#intro">簡介與理念</a>
+  <a href="#install">安裝方式</a>
+  <a href="#status">目前環境現況檢查</a>
+  <a href="#concepts">核心概念</a>
+  <a href="#quickstart">快速開始</a>
+  <a href="#structure">專案結構</a>
+  <a href="#cli">CLI 終端機指令</a>
+  <a href="#slash">Slash 對話指令</a>
+  <a href="#claude-cli">在 Claude CLI 中使用</a>
+  <a href="#workflow">典型工作流程</a>
+  <a href="#troubleshoot">疑難排解</a>
+  <a href="#reference">延伸參考</a>
+</nav>
+<main>
+
+<header class="hero">
+  <span class="badge">OpenSpec CLI v1.8.0</span>
+  <h1>OpenSpec 使用手冊</h1>
+  <p class="lead">AI-native 的規格驅動開發（Spec-Driven Development）系統。在 AI 開始寫程式碼之前，先與 AI 就「要做什麼」達成書面共識，讓開發流程可控、可追溯、可審查。</p>
+</header>
+
+<section id="intro">
+  <h2>簡介與理念</h2>
+  <p>OpenSpec（<a class="ext" href="https://github.com/Fission-AI/OpenSpec" target="_blank">Fission-AI/OpenSpec</a>）是一套讓開發者與 AI Coding Agent（Claude Code、Cursor、Codex 等）在動手寫程式碼之前，先對齊需求與設計的輕量框架。核心理念：</p>
+  <div class="panel">
+    <pre><code>→ fluid not rigid       流動而非僵化
+→ iterative not waterfall  迭代而非瀑布式
+→ easy not complex      簡單而非複雜
+→ built for brownfield not just greenfield  適用既有系統，不只是全新專案
+→ scalable from personal projects to enterprises  從個人專案到企業規模皆適用</code></pre>
+  </div>
+  <p>與 GitHub Spec Kit 相比，OpenSpec 更輕量、沒有僵化的階段關卡；與 Kiro 相比，OpenSpec 不綁定特定 IDE 或模型，可搭配 30+ 種 AI 工具使用。</p>
+</section>
+
+<section id="install">
+  <h2>安裝方式</h2>
+  <p>需求：Node.js 20.19.0 以上版本。</p>
+  <h3>全域安裝（本手冊採用的方式）</h3>
+  <pre><code>npm install -g @fission-ai/openspec@latest</code></pre>
+  <div class="callout tip">
+    <strong>已在本機環境完成安裝。</strong> 執行 <code>npm view @fission-ai/openspec</code> 確認正確套件名稱後，已透過 <code>npm install -g @fission-ai/openspec@latest</code> 完成全域安裝，<code>openspec --version</code> 回傳 <code>1.8.0</code>。由於 eportal 是 Java/Maven 專案，全域安裝不會影響本專案既有相依套件。
+  </div>
+  <h3>在專案中啟用</h3>
+  <pre><code>cd your-project
+openspec init</code></pre>
+  <p>此指令會在專案內建立 <code>openspec/</code> 目錄，並依你選擇的 AI 工具（Claude Code、Cursor、Codex…）產生對應的 slash 指令 / skill 檔案。</p>
+  <h3>更新</h3>
+  <pre><code># 升級 CLI 本身
+npm install -g @fission-ai/openspec@latest
+
+# 重新產生各 AI 工具的指令檔（於專案內執行）
+openspec update</code></pre>
+  <div class="callout warn">
+    <strong>注意：</strong>也支援 pnpm、yarn、bun、nix 等安裝方式，詳見官方 <a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md" target="_blank">安裝文件</a>。
+  </div>
+</section>
+
+<section id="status">
+  <h2>目前環境現況檢查</h2>
+  <p class="lead">以下是針對本機（Windows，使用者目錄 <code>C:\Users\003139</code>）與本專案（<code>Q:\Git_ePortal\eportal</code>）實際檢查後的結果，時間點：2026-08-12。</p>
+
+  <table>
+    <tr><th>檢查項目</th><th>狀態</th><th>說明</th></tr>
+    <tr>
+      <td>OpenSpec CLI（全域）</td>
+      <td><span class="tag added">已安裝</span></td>
+      <td><code>openspec --version</code> 回傳 <code>1.8.0</code>，指令位於 <code>/q/nvm/v22.20.0/openspec</code>（透過 nvm 管理的 Node.js 環境）。</td>
+    </tr>
+    <tr>
+      <td>eportal 專案是否已 <code>openspec init</code></td>
+      <td><span class="tag removed">尚未</span></td>
+      <td>執行 <code>openspec doctor</code> 回報 <code>Error: No OpenSpec root found from the current directory.</code>；<code>Q:\Git_ePortal\eportal\openspec\</code> 目錄不存在。</td>
+    </tr>
+    <tr>
+      <td>專案內 <code>.claude/</code> 目錄</td>
+      <td><span class="tag removed">不存在</span></td>
+      <td>eportal 專案目前沒有任何 <code>.claude/commands/</code> 或 <code>.claude/skills/</code>，因此 Claude Code 完全不認得 <code>/opsx:*</code> 系列指令。</td>
+    </tr>
+    <tr>
+      <td>全域 Claude Skills（<code>~/.claude/skills/</code>）</td>
+      <td><span class="tag removed">無 OpenSpec 相關項目</span></td>
+      <td>目前全域已安裝的 skill 只有 <code>ag</code>、<code>agentflow</code>、<code>code-explain</code>、<code>grill-me</code>、<code>hello</code> 等，沒有 <code>openspec</code> 或 <code>opsx</code> 相關 skill。這是預期行為——<code>openspec init</code> 是「逐專案」產生指令檔，全域 npm 安裝只提供 CLI 本身，不會自動佈署到 <code>~/.claude</code>。</td>
+    </tr>
+    <tr>
+      <td>全域 Claude Commands（<code>~/.claude/commands/</code>）</td>
+      <td><span class="tag removed">不存在</span></td>
+      <td>目前只有外掛 <code>cc-hud</code> 的 commands，沒有 opsx 相關指令檔。</td>
+    </tr>
+  </table>
+
+  <div class="callout warn">
+    <strong>結論：缺少的關鍵一步。</strong> CLI 工具已就緒，但「AI 對話視窗中能打 <code>/opsx:propose</code>」這件事還沒有發生，因為 <strong>還沒有在 eportal 專案內執行 <code>openspec init</code></strong>。這一步會在專案根目錄產生 <code>openspec/</code> 資料夾，並依你選擇的工具（本情境為 Claude Code）產生 <code>.claude/commands/opsx/*.md</code> 指令檔，Claude Code 才能辨識這些 slash 指令。
+  </div>
+
+  <h3>要完成初始化，需要做的事</h3>
+  <table>
+    <tr><th>步驟</th><th>指令 / 動作</th><th>備註</th></tr>
+    <tr>
+      <td>1</td>
+      <td><code>cd Q:\Git_ePortal\eportal</code><br><code>openspec init</code></td>
+      <td>互動式精靈會詢問要支援哪些 AI 工具，選擇 <code>claude</code>（或直接 <code>--tools claude</code> 跳過詢問）。</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>確認產生 <code>openspec/</code>、<code>.claude/commands/opsx/</code></td>
+      <td>初始化完成後執行 <code>openspec doctor</code> 應顯示健康狀態正常；重新啟動或重新載入 Claude Code 讓它讀取新指令檔。</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>（選用）決定 profile</td>
+      <td>預設是精簡的 <code>core</code> profile（explore / propose / apply / update / sync / archive）。若要 <code>/opsx:new</code>、<code>/opsx:continue</code>、<code>/opsx:verify</code> 等進階指令，需另外執行 <code>openspec config profile expanded</code>（實際指令以 <code>openspec config --help</code> 為準）。</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>（選用）補充專案情境</td>
+      <td>在 <code>openspec/config.yaml</code> 或專案 <code>CLAUDE.md</code> 中補充 eportal 是 Java/Maven 多模組系統（<code>FINP010</code>、<code>GAP010</code>…等模組），讓 AI 產生的 proposal / design 更貼近實際架構。</td>
+    </tr>
+  </table>
+  <p style="font-size:13px;color:var(--text-dim)">因為初始化會在專案內新增檔案並可能修改既有 <code>CLAUDE.md</code>，建議先與使用者確認後再執行 <code>openspec init</code>，而非自動代為執行。</p>
+</section>
+
+<section id="concepts">
+  <h2>核心概念</h2>
+  <p>整個 OpenSpec 建立在五個概念之上：</p>
+  <table>
+    <tr><th>#</th><th>概念</th><th>說明</th></tr>
+    <tr><td>1</td><td>Specs 是唯一真相</td><td>描述系統「現在」的行為，存放於 <code>openspec/specs/</code>，依領域（domain）分類，例如 <code>auth/</code>、<code>payments/</code>。</td></tr>
+    <tr><td>2</td><td>Change 是一個工作單位</td><td>新增 / 修改 / 移除行為時建立一個 change，放在 <code>openspec/changes/</code> 底下的獨立資料夾，內含 proposal、design、tasks、delta specs。</td></tr>
+    <tr><td>3</td><td>Delta Specs 只描述變化</td><td>不需要重寫整份 spec，只需標記 <code>ADDED</code> / <code>MODIFIED</code> / <code>REMOVED</code>，因此非常適合既有系統（brownfield）。</td></tr>
+    <tr><td>4</td><td>Artifacts 環環相扣</td><td>proposal → specs → design → tasks → implement，彼此互為輸入，但可隨時回頭修改（enablers，not gates）。</td></tr>
+    <tr><td>5</td><td>Archive 把 change 併回真相</td><td>完成後將 delta specs 合併進主 specs，change 資料夾移至 <code>changes/archive/</code> 留存審計紀錄。</td></tr>
+  </table>
+
+  <h3>Artifacts 依賴關係</h3>
+  <div class="flow">
+    <div class="step">proposal（為什麼）</div><span class="arrow">→</span>
+    <div class="step">specs（要做什麼）</div><span class="arrow">→</span>
+    <div class="step">design（怎麼做）</div><span class="arrow">→</span>
+    <div class="step">tasks（步驟）</div><span class="arrow">→</span>
+    <div class="step">implement（實作）</div>
+  </div>
+
+  <h3>Delta Spec 範例</h3>
+  <pre><code># Delta for Auth
+
+## ADDED Requirements
+
+### Requirement: Two-Factor Authentication
+The system MUST require a second factor during login.
+
+#### Scenario: OTP required
+- GIVEN a user with 2FA enabled
+- WHEN the user submits valid credentials
+- THEN an OTP challenge is presented
+
+## MODIFIED Requirements
+
+### Requirement: Session Timeout
+The system SHALL expire sessions after 30 minutes of inactivity.
+(Previously: 60 minutes)
+
+## REMOVED Requirements
+
+### Requirement: Remember Me
+(Deprecated in favor of 2FA)</code></pre>
+  <p>
+    <span class="tag added">ADDED</span> 附加到主 spec
+    <span class="tag modified">MODIFIED</span> 取代現有版本
+    <span class="tag removed">REMOVED</span> 從主 spec 刪除
+  </p>
+</section>
+
+<section id="quickstart">
+  <h2>快速開始</h2>
+  <p>OpenSpec 有兩個操作場域：<strong>終端機</strong>（安裝與設定）與<strong>AI 對話視窗</strong>（實際的規格與開發流程）。</p>
+  <pre><code>TERMINAL   $ npm install -g @fission-ai/openspec@latest
+TERMINAL   $ cd your-project && openspec init
+AI CHAT      /opsx:explore                    （選用：先想清楚要做什麼）
+AI CHAT      /opsx:propose add-dark-mode      （AI 起草計畫，你負責審查）
+AI CHAT      /opsx:apply                      （AI 依計畫實作）
+AI CHAT      /opsx:archive                    （spec 更新、change 歸檔）</code></pre>
+  <div class="callout">
+    <strong>常見誤解：</strong>沒有另外的「互動模式」要啟動。只要在你的 AI 助理聊天視窗中輸入 <code>/opsx:propose</code> 這類指令即可；<code>openspec ...</code> 系列指令永遠在終端機執行。
+  </div>
+</section>
+
+<section id="structure">
+  <h2>專案結構</h2>
+  <p>執行 <code>openspec init</code> 後，專案內會產生：</p>
+  <pre><code>openspec/
+├── specs/              # 唯一真相（系統目前的行為）
+│   └── &lt;domain&gt;/
+│       └── spec.md
+├── changes/            # 提案中的變更（每個 change 一個資料夾）
+│   └── &lt;change-name&gt;/
+│       ├── proposal.md
+│       ├── design.md
+│       ├── tasks.md
+│       └── specs/      # Delta specs（正在變更的部分）
+│           └── &lt;domain&gt;/
+│               └── spec.md
+└── config.yaml         # 專案設定（選用）</code></pre>
+  <table>
+    <tr><th>Artifact</th><th>用途</th></tr>
+    <tr><td><code>proposal.md</code></td><td>「為什麼」與「做什麼」——意圖、範圍、方法</td></tr>
+    <tr><td><code>specs/</code></td><td>Delta specs，展示 ADDED / MODIFIED / REMOVED 的需求</td></tr>
+    <tr><td><code>design.md</code></td><td>「怎麼做」——技術方案與架構決策</td></tr>
+    <tr><td><code>tasks.md</code></td><td>實作檢查清單（checkbox）</td></tr>
+  </table>
+</section>
+
+<section id="cli">
+  <h2>CLI 終端機指令</h2>
+  <p>以下為本機安裝後透過 <code>openspec --help</code> 及各子指令 <code>--help</code> 取得的完整指令清單（版本 1.8.0）。</p>
+
+  <h3>頂層指令總覽</h3>
+  <table>
+    <tr><th>指令</th><th>說明</th></tr>
+    <tr><td><code>openspec init [path]</code></td><td>在專案中初始化 OpenSpec</td></tr>
+    <tr><td><code>openspec update [path]</code></td><td>更新 OpenSpec 指令 / skill 檔案</td></tr>
+    <tr><td><code>openspec list</code></td><td>列出項目（預設為 changes，加 <code>--specs</code> 可列出 specs）</td></tr>
+    <tr><td><code>openspec view</code></td><td>顯示互動式 specs / changes 儀表板</td></tr>
+    <tr><td><code>openspec change</code></td><td>管理 change proposal（show / list / validate）</td></tr>
+    <tr><td><code>openspec archive [change-name]</code></td><td>歸檔已完成的 change 並更新主 specs</td></tr>
+    <tr><td><code>openspec spec</code></td><td>管理與檢視 spec</td></tr>
+    <tr><td><code>openspec config</code></td><td>檢視 / 修改全域設定</td></tr>
+    <tr><td><code>openspec schema</code></td><td>管理 workflow schema（實驗性功能）</td></tr>
+    <tr><td><code>openspec store</code></td><td>建立與管理 stores（獨立、可跨專案共用的 OpenSpec 儲存庫）</td></tr>
+    <tr><td><code>openspec doctor</code></td><td>回報目前 OpenSpec root 的關聯健康狀態</td></tr>
+    <tr><td><code>openspec context</code></td><td>印出目前 OpenSpec root 的運作情境</td></tr>
+    <tr><td><code>openspec workset</code></td><td>組合、保存並開啟個人化工作視圖（純本機）</td></tr>
+    <tr><td><code>openspec validate [item-name]</code></td><td>驗證 changes 與 specs 的格式</td></tr>
+    <tr><td><code>openspec show [item-name]</code></td><td>顯示 change 或 spec 內容</td></tr>
+    <tr><td><code>openspec feedback &lt;message&gt;</code></td><td>提交 OpenSpec 意見回饋</td></tr>
+    <tr><td><code>openspec completion</code></td><td>管理 shell 自動完成</td></tr>
+    <tr><td><code>openspec status</code></td><td>顯示 change 的 artifact 完成狀態</td></tr>
+    <tr><td><code>openspec instructions [artifact]</code></td><td>輸出 artifact / apply / archive 的詳細指引</td></tr>
+    <tr><td><code>openspec templates</code></td><td>顯示 schema 中各 artifact 已解析的範本路徑</td></tr>
+    <tr><td><code>openspec schemas</code></td><td>列出可用的 workflow schema 及說明</td></tr>
+    <tr><td><code>openspec new</code></td><td>建立新項目</td></tr>
+  </table>
+
+  <h3>常用指令詳細選項</h3>
+
+  <div class="two-col">
+    <div class="panel">
+      <strong><code>openspec init [path]</code></strong>
+      <pre><code>--tools &lt;tools&gt;      指定 AI 工具（all / none /
+                     逗號分隔清單，如 claude,cursor,codex）
+--force              自動清理舊版檔案，不再詢問
+--profile &lt;profile&gt;  覆寫全域設定 profile（core 或自訂）
+--no-animation       使用靜態歡迎畫面
+--copilot-cloud      設定 GitHub Copilot 雲端 agent 檔案
+--no-copilot-cloud   略過 GitHub Copilot 雲端 agent 檔案</code></pre>
+    </div>
+    <div class="panel">
+      <strong><code>openspec update [path]</code></strong>
+      <pre><code>--force     即使工具已是最新版仍強制更新</code></pre>
+    </div>
+    <div class="panel">
+      <strong><code>openspec list</code></strong>
+      <pre><code>--specs         列出 specs 而非 changes
+--changes       明確列出 changes（預設）
+--sort &lt;order&gt;  排序方式：recent（預設）或 name
+--json          以 JSON 輸出（供程式化使用）
+--store &lt;id&gt;    指定使用的 store 作為 OpenSpec root</code></pre>
+    </div>
+    <div class="panel">
+      <strong><code>openspec archive [change-name]</code></strong>
+      <pre><code>-y, --yes      跳過確認提示
+--skip-specs   跳過 spec 更新（適合純文件 / 基礎設施變更）
+--no-validate  跳過驗證（不建議，需額外確認）
+--json         非互動式 JSON 輸出
+--store &lt;id&gt;   指定使用的 store</code></pre>
+    </div>
+    <div class="panel">
+      <strong><code>openspec view</code></strong>
+      <pre><code>--store &lt;id&gt;  指定使用的 store 作為 OpenSpec root</code></pre>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--text-dim)">此指令會開啟互動式終端儀表板，非 CI / 自動化腳本環境下執行。</p>
+    </div>
+    <div class="panel">
+      <strong><code>openspec change</code></strong>
+      <pre><code>show [change-name]      以 JSON 或 Markdown 顯示 change proposal
+list                    列出所有進行中的 change（已棄用，請改用
+                        openspec list）
+validate [change-name]  驗證 change proposal</code></pre>
+    </div>
+  </div>
+
+  <h3>人類專用 vs. 可供程式化使用指令</h3>
+  <p>官方 <a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md" target="_blank">CLI 參考文件</a>將指令分為兩類：<strong>人類專用指令</strong>（互動式、限終端機使用，如 <code>view</code>、<code>workset</code>）與<strong>可供 AI Agent 使用的指令</strong>（支援 <code>--json</code> 輸出，便於程式化解析，如 <code>list</code>、<code>show</code>、<code>status</code>、<code>archive</code>）。</p>
+  <div class="callout tip">
+    <strong>Stores（Beta）：</strong>讓你把規劃內容放在獨立的 repo 中，透過 <code>git push</code> 與團隊或跨專案共享，適合功能橫跨多個 repo 或需求由不同團隊擁有的情境。詳見 <a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/stores-beta/user-guide.md" target="_blank">Stores User Guide</a>。
+  </div>
+</section>
+
+<section id="slash">
+  <h2>Slash 對話指令（在 AI 聊天視窗中輸入）</h2>
+  <p>這些指令並非在終端機執行，而是輸入到 Claude Code、Cursor、Codex 等 AI 助理的聊天框中。標準寫法為 <code>/opsx:&lt;command&gt;</code>，部分工具語法略有不同（例如 Cursor 用 <code>/opsx-propose</code>，Codex 用 <code>$openspec-propose</code>）。</p>
+
+  <h3>預設精簡流程（core profile）</h3>
+  <table>
+    <tr><th>指令</th><th>用途</th></tr>
+    <tr><td><code>/opsx:explore</code></td><td>動手前先與 AI 一起釐清想法、比較方案，不建立任何 artifact</td></tr>
+    <tr><td><code>/opsx:propose</code></td><td>一次建立 change 並產生所有規劃 artifact（proposal / specs / design / tasks）</td></tr>
+    <tr><td><code>/opsx:apply</code></td><td>依 tasks.md 逐項實作並勾選完成</td></tr>
+    <tr><td><code>/opsx:update</code></td><td>修訂既有 artifact 內容，並自動保持彼此一致（只改規劃文件，不動程式碼）</td></tr>
+    <tr><td><code>/opsx:sync</code></td><td>將 delta specs 合併進主 specs（archive 時會自動提示，通常不需手動執行）</td></tr>
+    <tr><td><code>/opsx:archive</code></td><td>歸檔已完成的 change</td></tr>
+  </table>
+
+  <h3>進階流程（Expanded profile，需以 <code>openspec config profile</code> 啟用）</h3>
+  <table>
+    <tr><th>指令</th><th>用途</th></tr>
+    <tr><td><code>/opsx:new</code></td><td>建立新的 change 骨架，等待逐步產生 artifact</td></tr>
+    <tr><td><code>/opsx:continue</code></td><td>依相依關係逐一建立下一個 artifact，適合需要逐步審查的情境</td></tr>
+    <tr><td><code>/opsx:ff</code></td><td>Fast-forward，一次建立所有規劃 artifact</td></tr>
+    <tr><td><code>/opsx:verify</code></td><td>驗證實作是否符合 artifact（完整性 / 正確性 / 一致性三面向）</td></tr>
+    <tr><td><code>/opsx:bulk-archive</code></td><td>一次歸檔多個已完成的 change，並處理跨 change 的 spec 衝突</td></tr>
+    <tr><td><code>/opsx:onboard</code></td><td>互動式導覽教學，實際在你的專案上走一遍完整流程</td></tr>
+  </table>
+
+  <h3>不同 AI 工具的語法對照</h3>
+  <table>
+    <tr><th>指令檔位置</th><th>輸入方式</th><th>範例工具</th></tr>
+    <tr><td><code>.../commands/opsx/&lt;id&gt;.*</code></td><td><code>/opsx:propose</code></td><td>Claude Code、Gemini CLI、Crush</td></tr>
+    <tr><td><code>.../opsx-&lt;id&gt;.*</code></td><td><code>/opsx-propose</code></td><td>Cursor、GitHub Copilot（IDE）、Devin Desktop、Trae</td></tr>
+    <tr><td><code>.amazonq/prompts/opsx-&lt;id&gt;.md</code></td><td><code>@opsx-propose</code></td><td>Amazon Q Developer</td></tr>
+    <tr><td>僅 skills</td><td><code>/openspec-propose</code></td><td>CodeArts、ForgeCode、Hermes、Mistral Vibe</td></tr>
+    <tr><td>Kimi Code</td><td><code>/skill:openspec-propose</code></td><td>Kimi Code</td></tr>
+    <tr><td>Codex CLI</td><td><code>$openspec-propose</code></td><td>Codex</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--text-dim)">實際採用哪種語法，以 <code>openspec init</code> 執行結束時印出的指引為準——它會顯示你所選工具對應的正確寫法。</p>
+
+  <h3>範例：新增 Dark Mode</h3>
+  <pre><code>You: /opsx:propose add-dark-mode
+
+AI:  Created openspec/changes/add-dark-mode/
+     ✓ proposal.md — why we're doing this, what's changing
+     ✓ specs/       — requirements and scenarios
+     ✓ design.md    — technical approach
+     ✓ tasks.md     — implementation checklist
+     Ready for implementation!
+
+You: /opsx:apply
+AI:  Implementing tasks...
+     ✓ 1.1 Add theme context provider
+     ✓ 1.2 Create toggle component
+     ✓ 2.1 Add CSS variables
+     ✓ 2.2 Wire up localStorage
+     All tasks complete!
+
+You: /opsx:archive
+AI:  Archived to openspec/changes/archive/2025-01-23-add-dark-mode/
+     Specs updated. Ready for the next feature.</code></pre>
+</section>
+
+<section id="claude-cli">
+  <h2>在 Claude CLI 中使用 OpenSpec（詳細手冊）</h2>
+  <p class="lead">本章節專門說明「Claude Code / Claude CLI」這個 AI 工具下，OpenSpec 從初始化到日常使用的完整細節，包含檔案會被放到哪裡、指令怎麼被 Claude 讀取、以及與一般 Claude Code skill／slash command 機制的關係。</p>
+
+  <h3>1. Claude Code 如何辨識 <code>/opsx:*</code> 指令</h3>
+  <p>Claude Code 支援兩種可被聊天視窗辨識的擴充機制：<strong>slash commands</strong>（<code>.claude/commands/</code>）與 <strong>skills</strong>（<code>.claude/skills/</code>，需附 <code>SKILL.md</code>）。執行 <code>openspec init --tools claude</code> 時，OpenSpec 會在專案根目錄寫入：</p>
+  <pre><code>your-project/
+├── openspec/                     # OpenSpec 資料本體（specs、changes、config）
+└── .claude/
+    └── commands/
+        └── opsx/
+            ├── explore.md
+            ├── propose.md
+            ├── apply.md
+            ├── update.md
+            ├── sync.md
+            └── archive.md        # 以及 expanded profile 的 new / continue / ff / verify / bulk-archive / onboard</code></pre>
+  <p>每個 <code>.md</code> 檔內容是一段給 Claude 的系統提示（prompt template），描述該指令該做什麼、要讀寫哪些 <code>openspec/</code> 底下的檔案。Claude Code 啟動時（或重新整理 session 時）會掃描 <code>.claude/commands/</code>，把這些檔案註冊成 <code>/opsx:&lt;filename&gt;</code> 指令 —— 這就是為什麼「打 <code>/opsx:propose</code>」實際上是在請 Claude 讀取並執行 <code>opsx/propose.md</code> 裡的指示。</p>
+  <div class="callout warn">
+    <strong>先決條件：</strong>這些檔案必須存在，Claude 才認得指令。若尚未在專案內執行過 <code>openspec init</code>（見<a href="#status">目前環境現況檢查</a>），<code>/opsx:*</code> 在 Claude CLI 中會被當成一般文字輸入，不會觸發任何行為。
+  </div>
+
+  <h3>2. 兩種輸入場域，不要混淆</h3>
+  <table>
+    <tr><th>場域</th><th>誰執行</th><th>指令範例</th></tr>
+    <tr><td>系統終端機（PowerShell / Bash）</td><td>你（或代你操作 shell 的工具）</td><td><code>openspec init</code>、<code>openspec list</code>、<code>openspec show add-dark-mode</code></td></tr>
+    <tr><td>Claude CLI 聊天視窗</td><td>Claude（依 prompt template 行動）</td><td><code>/opsx:propose add-dark-mode</code>、<code>/opsx:apply</code></td></tr>
+  </table>
+  <p>若在 Claude CLI 聊天視窗裡想要「順便」執行終端機指令（例如確認 <code>openspec list</code> 結果），Claude 會透過內建的 Bash／PowerShell 工具在背景呼叫 <code>openspec</code> CLI，而不是把它當成 slash 指令解析——兩者互不衝突，可以並存。</p>
+
+  <h3>3. 逐步操作：在 eportal 專案中的完整流程</h3>
+  <pre><code># 步驟 1：終端機，一次性初始化（僅需執行一次）
+cd Q:\Git_ePortal\eportal
+openspec init --tools claude
+
+# 步驟 2：確認產生的檔案
+openspec doctor
+dir .claude\commands\opsx
+
+# 步驟 3：回到 Claude CLI 聊天視窗，開始使用
+/opsx:explore                      # 討論想法（選用，不寫檔案）
+/opsx:propose fix-e3-query-no-ado  # 建立 change，產生 proposal/specs/design/tasks
+/opsx:apply                        # Claude 依 tasks.md 逐項實作
+/opsx:archive                      # 完成後歸檔，spec 併回主目錄</code></pre>
+  <div class="callout tip">
+    <strong>與 CLAUDE.md 的關係：</strong>OpenSpec 不會強制修改你既有的 <code>CLAUDE.md</code>，但官方建議在專案 <code>CLAUDE.md</code> 中加入一行提示（例如「本專案使用 OpenSpec 進行規格驅動開發，變更前請先執行 <code>/opsx:propose</code>」），讓 Claude 在任何 session 一開始就知道要遵循此流程，而不必每次手動提醒。
+  </div>
+
+  <h3>4. Claude CLI 專屬注意事項</h3>
+  <table>
+    <tr><th>情境</th><th>行為</th></tr>
+    <tr><td>多輪對話 / context 被壓縮</td><td><code>/opsx:*</code> prompt template 每次觸發都會重新讀取，不受對話歷史被摘要影響；但 Claude 對目前 change 進度的記憶仍依賴 <code>openspec/changes/&lt;name&gt;/tasks.md</code> 上的勾選狀態，而非聊天記錄。</td></tr>
+    <tr><td>需要 Claude 執行終端機指令確認結果</td><td>例如要求「幫我確認 add-dark-mode 這個 change 目前卡在哪一步」，Claude 會呼叫 <code>openspec status --change add-dark-mode --json</code> 這類支援 <code>--json</code> 的指令，而非互動式的 <code>view</code>（後者是人類專用，Claude 不會、也不該呼叫它）。</td></tr>
+    <tr><td>權限提示</td><td>Claude 透過 Bash/PowerShell 工具執行 <code>openspec</code> 相關指令時，依你目前的權限模式（interactive 逐次確認 / 已允許清單）可能會跳出確認視窗；純讀取指令如 <code>list</code>、<code>show</code>、<code>status</code> 可考慮加入允許清單以減少中斷。</td></tr>
+    <tr><td>多個 AI 工具共用同一專案</td><td>若團隊同時用 Cursor / Codex，<code>openspec init</code> 可用 <code>--tools claude,cursor,codex</code> 一次產生多套指令檔，彼此不互相干擾，各自對應到<a href="#slash">語法對照表</a>中的寫法。</td></tr>
+  </table>
+</section>
+
+<section id="workflow">
+  <h2>典型工作流程</h2>
+  <h3>預設路徑</h3>
+  <div class="flow">
+    <div class="step">/opsx:explore（選用）</div><span class="arrow">→</span>
+    <div class="step">/opsx:propose</div><span class="arrow">→</span>
+    <div class="step">/opsx:apply</div><span class="arrow">→</span>
+    <div class="step">/opsx:sync</div><span class="arrow">→</span>
+    <div class="step">/opsx:archive</div>
+  </div>
+  <h3>進階路徑（自訂 workflow）</h3>
+  <div class="flow">
+    <div class="step">/opsx:new</div><span class="arrow">→</span>
+    <div class="step">/opsx:ff 或 /opsx:continue</div><span class="arrow">→</span>
+    <div class="step">/opsx:apply</div><span class="arrow">→</span>
+    <div class="step">/opsx:verify</div><span class="arrow">→</span>
+    <div class="step">/opsx:archive</div>
+  </div>
+
+  <h3>提交後如何確認 / 審查</h3>
+  <pre><code># 列出目前進行中的 changes
+openspec list
+
+# 顯示某個 change 的細節
+openspec show add-dark-mode
+
+# 驗證格式
+openspec validate add-dark-mode
+
+# 開啟互動儀表板
+openspec view</code></pre>
+
+  <div class="callout">
+    <strong>"Enablers, not gates"（賦能而非關卡）：</strong>proposal → specs → design → tasks 這個順序只是「讓下一步變得可能」，並不是強制的關卡。實作過程中發現設計需要調整，直接修改 <code>design.md</code> 繼續即可，不需要重來。
+  </div>
+</section>
+
+<section id="troubleshoot">
+  <h2>疑難排解</h2>
+  <table>
+    <tr><th>問題</th><th>可能原因與解法</th></tr>
+    <tr><td>「Change not found」</td><td>明確指定 change 名稱，如 <code>/opsx:apply add-dark-mode</code>；或執行 <code>openspec list</code> 確認 change 是否存在、目錄是否正確。</td></tr>
+    <tr><td>「No artifacts ready」</td><td>執行 <code>openspec status --change &lt;name&gt;</code> 查看被哪個相依 artifact 卡住，先建立缺少的 artifact。</td></tr>
+    <tr><td>「Schema not found」</td><td>執行 <code>openspec schemas</code> 確認可用 schema 名稱是否拼寫正確。</td></tr>
+    <tr><td>AI 工具認不出 slash 指令</td><td>確認已執行 <code>openspec init</code>；執行 <code>openspec update</code> 重新產生指令檔；確認 <code>.claude/skills/</code>（或對應工具目錄）存在；重新啟動 AI 工具。</td></tr>
+    <tr><td>AI 產生的 artifact 內容不完整 / 不正確</td><td>在 <code>openspec/config.yaml</code> 補充專案情境；提供更詳細的 change 描述；改用 <code>/opsx:continue</code> 逐步建立，取得更精細的控制。</td></tr>
+  </table>
+  <div class="callout warn">
+    <strong>環境測試備註：</strong>在本機驗證 CLI 時，發現 <code>openspec spec --help</code> 與部分互動式子指令（如 <code>view</code>）在未初始化 <code>openspec/</code> 目錄、且 stdin 非互動的環境下會等待輸入而逾時（timeout）。這是預期行為之一部分子指令會先觸發互動流程；在實際使用情境（終端機正常互動 + 已執行 <code>openspec init</code>）下不會有此問題。
+  </div>
+</section>
+
+<section id="reference">
+  <h2>延伸參考</h2>
+  <table>
+    <tr><th>文件</th><th>連結</th></tr>
+    <tr><td>官方 Repository</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec" target="_blank">github.com/Fission-AI/OpenSpec</a></td></tr>
+    <tr><td>npm 套件</td><td><a class="ext" href="https://www.npmjs.com/package/@fission-ai/openspec" target="_blank">@fission-ai/openspec</a></td></tr>
+    <tr><td>Getting Started</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md" target="_blank">docs/getting-started.md</a></td></tr>
+    <tr><td>How Commands Work</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/how-commands-work.md" target="_blank">docs/how-commands-work.md</a></td></tr>
+    <tr><td>Core Concepts</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/overview.md" target="_blank">docs/overview.md</a></td></tr>
+    <tr><td>Commands 完整參考</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md" target="_blank">docs/commands.md</a></td></tr>
+    <tr><td>CLI 完整參考</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md" target="_blank">docs/cli.md</a></td></tr>
+    <tr><td>Existing Projects（既有系統導入）</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/existing-projects.md" target="_blank">docs/existing-projects.md</a></td></tr>
+    <tr><td>Supported Tools</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md" target="_blank">docs/supported-tools.md</a></td></tr>
+    <tr><td>FAQ / Troubleshooting</td><td><a class="ext" href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/faq.md" target="_blank">docs/faq.md</a></td></tr>
+  </table>
+</section>
+
+<footer>
+  OpenSpec 使用手冊 · 依 @fission-ai/openspec v1.8.0 整理 · 內容編譯自官方 README 與 docs（2026-08-12）
+</footer>
+
+</main>
+</div>
+</body>
+</html>

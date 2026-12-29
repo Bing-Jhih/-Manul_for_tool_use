@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI/UX Pro Max 安裝後功能使用手冊</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #fff; --surface-2: #eef4ff;
+      --text: #172033; --muted: #5d687a; --line: #dbe3ef;
+      --primary: #2855d9; --primary-dark: #183b9c; --accent: #7c3aed;
+      --good: #13795b; --warn: #9a6700; --danger: #b42318;
+      --code-bg: #111827; --code-text: #e5edf8;
+      --shadow: 0 10px 30px rgba(23, 32, 51, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text); background: var(--bg);
+      font-family: "Segoe UI", "Noto Sans TC", Arial, sans-serif; line-height: 1.72;
+    }
+    a { color: var(--primary); }
+    header {
+      color: white; padding: 54px 24px 46px;
+      background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.18), transparent 24rem),
+                  linear-gradient(135deg, #183b9c, #2855d9 52%, #7c3aed);
+    }
+    header .inner, main { max-width: 1200px; margin: auto; }
+    header h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.35rem); line-height: 1.15; }
+    header p { max-width: 900px; margin: 8px 0; color: #e8eeff; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .pill {
+      display: inline-block; padding: 5px 11px; border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px; background: rgba(255,255,255,.12); font-size: .9rem;
+    }
+    main {
+      display: grid; grid-template-columns: 270px minmax(0, 1fr);
+      gap: 28px; padding: 28px 20px 64px; align-items: start;
+    }
+    nav {
+      position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    nav strong { display: block; margin-bottom: 8px; }
+    nav a {
+      display: block; color: #334155; text-decoration: none;
+      padding: 5px 7px; border-radius: 7px; font-size: .94rem;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--primary); background: var(--surface-2); }
+    article { min-width: 0; }
+    section {
+      margin-bottom: 24px; padding: 26px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    }
+    h2 { margin: 0 0 16px; color: var(--primary-dark); font-size: 1.65rem; }
+    h3 { margin-top: 28px; color: #263b68; }
+    h4 { margin-bottom: 6px; color: #354f87; }
+    p, li { color: #334155; }
+    code {
+      padding: 2px 5px; border-radius: 5px; background: #edf1f8; color: #8b1d54;
+      font-family: Consolas, "Cascadia Code", monospace;
+    }
+    pre {
+      overflow: auto; padding: 17px; border-radius: 11px;
+      background: var(--code-bg); color: var(--code-text); line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    pre code { padding: 0; color: inherit; background: transparent; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: .95rem; }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #edf3ff; color: #20396f; }
+    tr:nth-child(even) td { background: #fbfcff; }
+    .callout {
+      margin: 16px 0; padding: 14px 16px; border-left: 4px solid var(--primary);
+      border-radius: 8px; background: var(--surface-2);
+    }
+    .callout.warn { border-color: #d99a00; background: #fff8df; }
+    .callout.danger { border-color: var(--danger); background: #fff1f0; }
+    .callout.good { border-color: var(--good); background: #eaf8f3; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcff; }
+    .card b { display: block; color: var(--primary-dark); font-size: 1.08rem; }
+    .tag {
+      display: inline-block; margin: 2px 3px 2px 0; padding: 2px 8px;
+      color: #36466b; background: #e8eefb; border-radius: 999px; font-size: .84rem;
+    }
+    .small { color: var(--muted); font-size: .9rem; }
+    .prompt-label {
+      display: inline-block; margin-top: 10px; padding: 3px 9px;
+      border-radius: 6px 6px 0 0; color: #fff; background: var(--accent);
+      font-size: .85rem; font-weight: 700;
+    }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li::before { content: "□"; margin-right: 9px; color: var(--primary); font-weight: 700; }
+    footer { max-width: 1200px; margin: -40px auto 40px; padding: 0 20px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 880px) {
+      main { display: block; }
+      nav { position: static; max-height: none; margin-bottom: 24px; }
+      section { padding: 20px; }
+    }
+    @media print {
+      body { background: white; }
+      header { background: white; color: black; padding: 20px 0; }
+      header p { color: #333; }
+      .pill { color: #333; border-color: #aaa; }
+      main { display: block; max-width: none; padding: 0; }
+      nav { display: none; }
+      section { break-inside: avoid; box-shadow: none; border: 0; padding: 10px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>UI/UX Pro Max 安裝後功能使用手冊</h1>
+      <p>重點不是如何安裝，而是安裝完成後，如何選擇並操作 banner-design、brand、design、design-system、slides、ui-styling 與 ui-ux-pro-max，以及可直接複製的使用情境與 Prompt。</p>
+      <div class="meta">
+        <span class="pill">適用：安裝完成後</span>
+        <span class="pill">繁體中文操作指南</span>
+        <span class="pill">分析 commit：e4f45473691e</span>
+        <span class="pill">更新日期：2026-08-27</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="文件目錄">
+      <strong>目錄</strong>
+      <a href="#start">1. 安裝後第一步</a>
+      <a href="#activation">2. 如何叫用 Skill</a>
+      <a href="#selector">3. 功能選擇表</a>
+      <a href="#uiux">4. ui-ux-pro-max</a>
+      <a href="#banner">5. banner-design</a>
+      <a href="#brand">6. brand</a>
+      <a href="#design-system">7. design-system</a>
+      <a href="#ui-styling">8. ui-styling</a>
+      <a href="#slides">9. slides</a>
+      <a href="#design">10. design 綜合入口</a>
+      <a href="#logo">11. Logo 與 Icon</a>
+      <a href="#cip">12. CIP 企業識別</a>
+      <a href="#social">13. 社群圖片</a>
+      <a href="#workflows">14. 多技能工作流程</a>
+      <a href="#prompting">15. Prompt 寫法</a>
+      <a href="#dependencies">16. 額外工具與限制</a>
+      <a href="#quick">17. Prompt 快速庫</a>
+    </nav>
+
+    <article>
+      <section id="start">
+        <h2>1. 安裝後第一步</h2>
+        <p>重新啟動 AI coding assistant，進入已安裝 UI/UX Pro Max 的專案根目錄，然後用自然語言描述要完成的成果。大部分情況不需要先執行 Python 指令；AI 會依任務自動選擇 Skill。若平台支援明確叫用 Skill，則直接說「使用某 Skill」可降低路由錯誤。</p>
+        <div class="callout good">
+          <strong>最簡單的驗證 Prompt</strong>
+          <pre><code>請使用 ui-ux-pro-max 分析這個專案的 UI 技術棧，
+為首頁提出一套設計系統建議。
+先不要修改程式碼，請列出推薦風格、配色、字體、版面、
+無障礙重點與應避免的反模式。</code></pre>
+        </div>
+        <p>若 AI 能說明它搜尋了 product／style／color／typography／stack 等資料，代表核心 Skill 已正常載入。若只回覆泛用設計建議，可明確要求它「啟用 ui-ux-pro-max Skill 並使用本機 search.py」。</p>
+      </section>
+
+      <section id="activation">
+        <h2>2. 如何叫用 Skill</h2>
+        <h3>自然語言方式</h3>
+        <p>Claude Code、Cursor、Windsurf、Codex、Gemini CLI 等支援 Skill 的平台，通常會依描述自動啟動：</p>
+        <pre><code>請使用 banner-design，為研討會製作 LinkedIn 公司橫幅。
+請使用 design-system，將現有顏色整理成三層 Design Tokens。
+請使用 ui-styling，使用 shadcn/ui 實作這個對話框。</code></pre>
+
+        <h3>Workflow／Prompt 方式</h3>
+        <p>GitHub Copilot、Kiro、Roo Code 等可能以 prompt／workflow 呈現。可從平台的 Prompt 清單選擇 <code>ui-ux-pro-max</code>，或使用其支援的斜線命令：</p>
+        <pre><code>/ui-ux-pro-max 設計一個醫療儀表板
+/brand update "Ocean Professional"
+/slides:create "10 頁產品提案簡報"</code></pre>
+        <div class="callout warn"><strong>重要：</strong>命令名稱是否以斜線呈現取決於 AI 平台。若斜線命令不存在，改用「請使用 [skill-name] 完成……」即可。</div>
+      </section>
+
+      <section id="selector">
+        <h2>3. 我現在應該使用哪個功能？</h2>
+        <table>
+          <thead><tr><th>你的目標</th><th>優先使用</th><th>常搭配</th></tr></thead>
+          <tbody>
+            <tr><td>設計新網站／App 頁面</td><td><code>ui-ux-pro-max</code></td><td><code>ui-styling</code>、<code>design-system</code></td></tr>
+            <tr><td>改善既有頁面的 UX／無障礙</td><td><code>ui-ux-pro-max</code></td><td><code>ui-styling</code></td></tr>
+            <tr><td>製作社群封面、廣告或網站 Hero 圖</td><td><code>banner-design</code></td><td><code>brand</code>、<code>ui-ux-pro-max</code></td></tr>
+            <tr><td>建立品牌語氣、色彩、字體規範</td><td><code>brand</code></td><td><code>design-system</code></td></tr>
+            <tr><td>建立 Design Tokens、元件規格</td><td><code>design-system</code></td><td><code>brand</code>、<code>ui-styling</code></td></tr>
+            <tr><td>實作 Tailwind／shadcn/ui 元件</td><td><code>ui-styling</code></td><td><code>design-system</code>、<code>ui-ux-pro-max</code></td></tr>
+            <tr><td>製作簡報或 Pitch Deck</td><td><code>slides</code></td><td><code>brand</code>、<code>design-system</code></td></tr>
+            <tr><td>不知道該選哪一項，或要做完整設計案</td><td><code>design</code></td><td>由它路由到各子技能</td></tr>
+            <tr><td>Logo、SVG Icon、CIP、社群圖組</td><td><code>design</code></td><td>其內建 Logo／Icon／CIP／Social 流程</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="uiux">
+        <h2>4. ui-ux-pro-max：UI/UX 設計智能</h2>
+        <p><code>ui-ux-pro-max</code> 是核心研究與決策 Skill。它會查詢本機的產品、風格、配色、字體、UX、圖表、圖示、動畫與技術棧資料，適合在開始寫 UI 前決定方向，也適合針對既有介面找問題。</p>
+        <p>
+          <span class="tag">新頁面</span><span class="tag">設計系統建議</span>
+          <span class="tag">UX Review</span><span class="tag">Accessibility</span>
+          <span class="tag">Responsive</span><span class="tag">技術棧指南</span>
+        </p>
+
+        <h3>使用情境 A：建立新產品頁面</h3>
+        <span class="prompt-label">可直接複製的 Prompt</span>
+        <pre><code>請使用 ui-ux-pro-max，為 B2B 企業採購平台設計登入後首頁。
+
+背景：
+- 使用者：採購、財務與部門主管
+- 技術棧：Next.js、TypeScript、Tailwind、shadcn/ui
+- 風格：專業、可信任、高資訊密度，但不要像傳統 ERP
+- 必須支援：繁體中文、鍵盤操作、200% 縮放、深色模式
+
+請先：
+1. 產生完整 design system 建議
+2. 補查 dashboard、table、filter、error feedback 的 UX 規則
+3. 補查 Next.js 與 shadcn 實作指南
+4. 列出推薦 tokens、頁面區塊、元件與反模式
+
+我確認方向後再修改程式碼。</code></pre>
+
+        <h3>使用情境 B：審查既有介面</h3>
+        <pre><code>請使用 ui-ux-pro-max 審查目前的訂單建立頁。
+不要先重寫整頁，請先依嚴重度列出：
+- Blocker：無法完成任務
+- High：無障礙、錯誤回饋、資料遺失風險
+- Medium：響應式、資訊層級、互動一致性
+- Low：視覺細節
+
+請特別檢查：
+鍵盤 focus、錯誤摘要、欄位 label、disabled/loading state、
+375px 與 200% zoom、長中文文字、sticky footer 是否遮住內容。
+每個問題要附上具體修正方式與對應檔案。</code></pre>
+
+        <h3>使用情境 C：只問一個具體問題</h3>
+        <pre><code>請使用 ui-ux-pro-max 查詢「badge chip label wraps」的 UX 指南，
+再依本專案的 React + Tailwind 技術棧提出實作方式。
+目標是讓長標籤在窄螢幕與 200% 縮放下不裁切，
+同時保留 compact appearance 與完整可存取名稱。</code></pre>
+
+        <h3>使用情境 D：保存跨工作階段的設計方向</h3>
+        <pre><code>請使用 ui-ux-pro-max 為「Operations Console」產生設計系統，
+variance=5、motion=3、density=9。
+請將結果持久化到目前專案的 design-system 目錄。
+若 MASTER.md 已存在，不可覆寫；先讀取並比較差異。
+另為 dashboard 頁建立 page override。</code></pre>
+
+        <h3>你應期待的輸出</h3>
+        <ul>
+          <li>版型／轉換策略、UI 風格、semantic colors、字體與效果。</li>
+          <li>應避免的產業反模式，例如銀行介面不使用過度遊戲化。</li>
+          <li>Accessibility、互動、響應式與效能檢查重點。</li>
+          <li>針對 React、Next.js、Vue、Flutter、WPF 等 stack 的實作建議。</li>
+        </ul>
+      </section>
+
+      <section id="banner">
+        <h2>5. banner-design：橫幅、封面、廣告與 Hero</h2>
+        <p><code>banner-design</code> 專門處理社群封面、廣告 Banner、網站 Hero 視覺及印刷 Banner。標準流程會先詢問目的、平台尺寸、文案、CTA、品牌、風格與方案數量，再建立 2–3 個 art direction。</p>
+
+        <h3>常見尺寸</h3>
+        <table>
+          <thead><tr><th>用途</th><th>尺寸</th><th>Prompt 中要說明</th></tr></thead>
+          <tbody>
+            <tr><td>LinkedIn 個人 Banner</td><td>1584 × 396</td><td>頭像遮擋區、職業定位、主要標語</td></tr>
+            <tr><td>LinkedIn 公司封面</td><td>1128 × 191</td><td>品牌、活動、價值主張</td></tr>
+            <tr><td>X/Twitter Header</td><td>1500 × 500</td><td>中央安全區、頭像位置</td></tr>
+            <tr><td>YouTube Channel Art</td><td>2560 × 1440</td><td>安全區 1546 × 423</td></tr>
+            <tr><td>Instagram Post</td><td>1080 × 1080</td><td>主標、活動日期、單一 CTA</td></tr>
+            <tr><td>Instagram Story</td><td>1080 × 1920</td><td>上下 UI 安全區、垂直構圖</td></tr>
+            <tr><td>Google Medium Rectangle</td><td>300 × 250</td><td>短文案、單一 CTA、產品識別</td></tr>
+            <tr><td>網站 Hero</td><td>1920 × 600–1080</td><td>內容安全區、文字與 CTA 是否由 HTML 疊加</td></tr>
+          </tbody>
+        </table>
+
+        <h3>使用情境 A：LinkedIn 活動 Banner</h3>
+        <span class="prompt-label">可直接複製的 Prompt</span>
+        <pre><code>請使用 banner-design，製作 3 款 LinkedIn 公司封面。
+
+活動：AI 輔助軟體開發實戰工作坊
+尺寸：1128 × 191 px
+主標：AI 輔助開發，從 Prompt 到 Production
+副標：企業實戰工作坊｜2026.09.18
+CTA：立即報名
+品牌色：深藍 #123A63、青綠 #14B8A6、白色
+受眾：企業 IT 主管、架構師、資深工程師
+
+請提供三種方向：
+1. Minimalist enterprise
+2. Geometric technology
+3. Bold typography
+
+要求：
+- 關鍵文字位於中央 80% 安全區
+- 最多兩種字體
+- 不使用 emoji 當圖示
+- CTA 對比清楚
+- 先產出 HTML/CSS 預覽，再匯出精確尺寸 PNG
+- 每款說明設計理由與輸出路徑。</code></pre>
+
+        <h3>使用情境 B：Google Ads 多尺寸系列</h3>
+        <pre><code>請使用 banner-design，為 SaaS 成本分析產品製作 Google Display Ads。
+需要 300×250、728×90、160×600、320×100 四個尺寸。
+
+核心訊息：「本月雲端成本降低 27%」
+CTA：「免費分析」
+風格：Data / Infographic，乾淨、可信任
+品牌素材：請先讀取 docs/brand-guidelines.md 與 assets/design-tokens.json
+
+先建立一個共同 art direction，再針對每個比例重新排版；
+不要只是縮放同一張圖。文字比例保持精簡，輸出 PNG 與 HTML 原稿。</code></pre>
+
+        <h3>使用情境 C：網站 Hero 視覺</h3>
+        <pre><code>請使用 banner-design 設計首頁 Hero 視覺，不要重做整個網站。
+產品是醫療排程 SaaS，風格為 editorial + trustworthy。
+請建立 2 個 1920×800 的方向：
+- 一個以抽象流程線條為主
+- 一個以產品介面 mockup 為主
+
+圖像中不要生成文字；標題、說明與 CTA 必須以 HTML 疊加，
+以確保可存取性與響應式。另提供 768px 與 375px 的裁切策略。</code></pre>
+
+        <h3>設計規則</h3>
+        <ul>
+          <li>關鍵內容放在中央 70–80% 安全區。</li>
+          <li>每張 Banner 一個 CTA，行動詞清楚。</li>
+          <li>最多兩種字體；數位主標通常至少 32px。</li>
+          <li>廣告文字量宜低於畫面 20%；不要把完整段落放進圖像。</li>
+          <li>輸出檔建議：<code>assets\banners\campaign-name\style-1128x191.png</code>。</li>
+        </ul>
+      </section>
+
+      <section id="brand">
+        <h2>6. brand：品牌規範、語氣與資產一致性</h2>
+        <p><code>brand</code> 負責建立或維護品牌的視覺識別、語氣、訊息框架、Logo 使用規則、資產命名、色彩與字體規格。它的主要 source of truth 是 <code>docs\brand-guidelines.md</code>。</p>
+
+        <h3>使用情境 A：從零建立 Brand Guidelines</h3>
+        <pre><code>請使用 brand，為「Northstar Analytics」建立品牌規範。
+
+產品：企業數據治理平台
+受眾：CIO、資料主管、合規與稽核團隊
+品牌性格：精準、可信任、冷靜、前瞻，但不冰冷
+避免：霓虹科技感、過度未來主義、空泛 AI 詞彙
+
+請建立 docs/brand-guidelines.md，內容包括：
+品牌核心、受眾、voice & tone、訊息框架、色彩、字體、
+Logo 使用、影像風格、圖示風格、Do/Don't、資產命名規則。
+先提出草案供確認，不要直接產生 Logo。</code></pre>
+
+        <h3>使用情境 B：更新品牌色並同步 Tokens</h3>
+        <pre><code>請使用 brand update，將品牌主題改成「Ocean Professional」。
+Primary：#1D4ED8
+Secondary：#0F766E
+Accent：#F59E0B
+品牌情緒：專業、可信任、清晰、有行動力。
+
+請同步更新：
+1. docs/brand-guidelines.md
+2. assets/design-tokens.json
+3. assets/design-tokens.css
+
+更新後執行 brand context extraction，確認三份檔案一致，
+並列出會影響到的元件與深色模式注意事項。</code></pre>
+
+        <h3>使用情境 C：品牌一致性稽核</h3>
+        <pre><code>請使用 brand 審查 assets/marketing 內的所有行銷素材。
+依 docs/brand-guidelines.md 檢查：
+- 色彩是否在允許 palette
+- 字體與字重
+- Logo 比例與留白
+- 語氣是否一致
+- 檔名與資料夾命名
+- 是否存在未核准的漸層、陰影或 icon style
+
+請輸出逐檔問題清單、嚴重度、建議修正與可自動修正項目。
+先不要刪除或覆寫原始素材。</code></pre>
+
+        <h3>搭配腳本</h3>
+        <pre><code>node .claude\skills\brand\scripts\inject-brand-context.cjs --json
+node .claude\skills\brand\scripts\sync-brand-to-tokens.cjs
+node .claude\skills\brand\scripts\validate-asset.cjs assets\logo.svg
+node .claude\skills\brand\scripts\extract-colors.cjs assets\hero.png</code></pre>
+      </section>
+
+      <section id="design-system">
+        <h2>7. design-system：Tokens 與元件規格</h2>
+        <p><code>design-system</code> 將品牌值正式整理成 Primitive → Semantic → Component 三層架構，並定義元件的 size、variant、state 與 accessibility 規則。</p>
+        <pre><code>Primitive：--color-blue-600: #2563eb
+     ↓
+Semantic：--color-primary: var(--color-blue-600)
+     ↓
+Component：--button-bg: var(--color-primary)</code></pre>
+
+        <h3>使用情境 A：建立 Design Tokens</h3>
+        <pre><code>請使用 design-system，讀取 docs/brand-guidelines.md，
+為現有 React 專案建立三層 Design Tokens。
+
+請建立：
+- assets/design-tokens.json，採 W3C DTCG 格式
+- assets/design-tokens.css
+- primitives、semantic、component 的命名規則
+- light/dark theme mapping
+- color、spacing、typography、radius、shadow、duration
+
+元件層至少涵蓋 button、input、select、card、dialog、table、
+badge、alert、toast。不得在 component token 直接寫 raw hex。
+先盤點目前程式碼中的硬編碼值，再提出 migration plan。</code></pre>
+
+        <h3>使用情境 B：定義元件規格</h3>
+        <pre><code>請使用 design-system，為 Button 建立完整 component spec。
+需要 default、secondary、outline、ghost、link、destructive variants；
+sm、default、lg、icon sizes；
+default、hover、active、focus、disabled、loading states。
+
+每個狀態都要對應 token，並說明：
+- 高度、padding、font、icon size
+- focus ring
+- disabled 與 loading semantics
+- icon-only button 的 accessible name
+- touch target 與鍵盤操作
+
+最後輸出 Markdown 規格與 JSON token 變更。</code></pre>
+
+        <h3>使用情境 C：把舊專案遷移到 Tokens</h3>
+        <pre><code>請使用 design-system 掃描 src 目錄，
+找出 hardcoded color、spacing、font-size、radius、shadow。
+請將結果分成：
+1. 可直接映射到既有 token
+2. 應新增 semantic token
+3. 只屬於單一元件的 component token
+4. 不應 token 化的例外值
+
+先產生 migration report，不要一次改完所有檔案。
+選一個 Button 元件示範完整遷移並驗證 light/dark theme。</code></pre>
+
+        <h3>搭配腳本</h3>
+        <pre><code>node .claude\skills\design-system\scripts\generate-tokens.cjs ^
+  --config assets\design-tokens.json -o assets\design-tokens.css
+
+node .claude\skills\design-system\scripts\validate-tokens.cjs --dir src\</code></pre>
+      </section>
+
+      <section id="ui-styling">
+        <h2>8. ui-styling：shadcn/ui、Tailwind 與 UI 實作</h2>
+        <p><code>ui-styling</code> 是把設計決策落實到程式碼的 Skill，特別適合 React、Next.js、Vite、Remix、Astro、Tailwind 與 shadcn/ui。它著重可存取元件、響應式、dark mode、theme customization 與 component composition。</p>
+
+        <h3>使用情境 A：實作登入表單</h3>
+        <pre><code>請使用 ui-styling，以 shadcn/ui + Tailwind 實作登入表單。
+請先讀取 assets/design-tokens.css，不要自行發明顏色。
+
+需求：
+- Email、Password、Remember me、Forgot password、Submit
+- React Hook Form + Zod
+- inline errors，提交多個錯誤時提供 error summary
+- loading 時保留按鈕寬度並宣布狀態
+- 支援密碼管理器與貼上
+- 鍵盤 focus 清楚
+- 375px、200% zoom、dark mode
+
+請直接修改既有元件並加入對應測試。</code></pre>
+
+        <h3>使用情境 B：建立 Data Table</h3>
+        <pre><code>請使用 ui-styling 建立可存取的訂單 Data Table。
+技術：Next.js、TypeScript、shadcn/ui、Tailwind。
+
+功能：
+- sorting、filtering、pagination、row selection
+- loading skeleton、empty state、error state
+- 手機版不可強迫塞入所有欄位，請設計替代呈現
+- 數字右對齊、狀態 badge 不只靠顏色
+- row actions 可用鍵盤操作
+- 長訂單編號可完整查看
+
+請先說明 component composition，再實作。</code></pre>
+
+        <h3>使用情境 C：建立 Dark Mode</h3>
+        <pre><code>請使用 ui-styling 為目前 Next.js 專案加入 dark mode。
+使用 next-themes 與現有 semantic tokens。
+不得對每個元件個別寫任意 dark:bg-* 顏色；
+應優先修正 theme variables。
+
+請檢查 background、card、popover、border、muted text、
+focus ring、disabled、destructive、charts 在兩個 theme 的對比。</code></pre>
+
+        <h3>使用情境 D：只加入 shadcn 元件</h3>
+        <pre><code>請使用 ui-styling 檢查專案是否已設定 shadcn/ui。
+若已設定，加入 dialog、form、select、toast；
+若未設定，先列出初始化會修改的檔案並等我確認。
+元件加入後建立一個可存取的「新增使用者」對話框範例。</code></pre>
+      </section>
+
+      <section id="slides">
+        <h2>9. slides：策略型 HTML 簡報</h2>
+        <p><code>slides</code> 用於製作 HTML Pitch Deck、行銷簡報、數據簡報與策略提案。它結合 layout patterns、copywriting formulas、情緒節奏與 Chart.js，而不是將每頁都做成相同的標題加條列。</p>
+
+        <h3>使用情境 A：投資人 Pitch Deck</h3>
+        <pre><code>請使用 slides create，製作 10 頁繁體中文投資人簡報。
+
+產品：AI 程式碼治理平台
+受眾：B2B SaaS 種子輪投資人
+目標：取得下一次會議
+資料：請讀取 docs/pitch-data.md
+品牌：請讀取 docs/brand-guidelines.md 與 assets/design-tokens.css
+
+建議結構：
+1. Opening
+2. Problem
+3. Why now
+4. Solution
+5. Product workflow
+6. Market
+7. Business model
+8. Traction
+9. Team
+10. Ask
+
+要求：
+- 以 HTML 單檔輸出
+- 使用 design tokens，不寫 raw hex
+- 數據圖使用 Chart.js，不用 CSS 假圖表
+- 支援左右方向鍵、點擊導覽、進度列
+- 每頁聚焦一個訊息
+- 提供 speaker notes 與引用來源。</code></pre>
+
+        <h3>使用情境 B：內部決策簡報</h3>
+        <pre><code>請使用 slides create，將 reports/cloud-cost-analysis.md
+轉成 8 頁給管理層的決策簡報。
+
+目的不是完整重述報告，而是讓主管決定是否啟動 FinOps 專案。
+請使用 Situation → Cost → Risk → Options → Recommendation → Next step。
+所有數字必須保留來源，不可自行編造。
+用 Chart.js 呈現月成本趨勢與三個方案比較。</code></pre>
+
+        <h3>使用情境 C：教育訓練教材</h3>
+        <pre><code>請使用 slides create，製作 12 頁「Accessible Forms 實戰」教材。
+受眾是具 React 經驗但不熟 WCAG 的工程師。
+每 3 頁安排一個 pattern break：
+概念 → 錯誤範例 → 修正範例 → 小測驗。
+程式碼需可讀，不要把大量文字塞在一頁。
+最後一頁提供可執行 checklist。</code></pre>
+
+        <div class="callout"><strong>提示：</strong>如果簡報必須符合品牌，先使用 <code>brand</code> 與 <code>design-system</code> 建立 <code>brand-guidelines.md</code> 和 <code>design-tokens.css</code>，再交給 slides。</div>
+      </section>
+
+      <section id="design">
+        <h2>10. design：不知道選哪個 Skill 時的綜合入口</h2>
+        <p><code>design</code> 是統一設計入口，會依需求路由到 brand、design-system、ui-styling，或其內建的 Logo、CIP、Slides、Banner、Social Photos、Icon 流程。適合需求橫跨多個產物時使用。</p>
+
+        <h3>使用情境 A：完整品牌與產品 UI</h3>
+        <pre><code>請使用 design 規劃「LumaCare 遠距照護平台」完整設計工作。
+需要：
+1. 品牌策略與 voice
+2. Logo 方向
+3. Design Tokens
+4. React + shadcn/ui 元件系統
+5. 首頁 Hero Banner
+6. LinkedIn 與 Instagram 上線素材
+
+請先把工作路由到正確子技能，列出階段、相依關係、
+每階段輸入／輸出與需要我確認的決策。
+不要一次生成所有素材。</code></pre>
+
+        <h3>使用情境 B：讓 design 自動選路線</h3>
+        <pre><code>請使用 design 判斷以下需求應由哪些子技能完成：
+「我們已有 Logo，但網站配色不一致，需要新的 design tokens、
+更新 shadcn theme、製作 LinkedIn Banner 和 8 頁產品簡報。」
+
+請說明路由順序、避免重工的 source of truth，
+以及哪些工作需要額外 API 或瀏覽器工具。</code></pre>
+      </section>
+
+      <section id="logo">
+        <h2>11. Logo 與 Icon 功能</h2>
+        <p>Logo 與 Icon 是 <code>design</code> 的內建路線。Logo 可先搜尋風格、色彩與產業，再產生 brief；Icon 可產生 SVG、批次變體與多尺寸版本。</p>
+
+        <h3>Logo 使用情境</h3>
+        <pre><code>請使用 design 的 Logo 流程，為「CivicFlow」建立 Logo 方向。
+產品是政府數位表單與流程平台。
+品牌個性：可信任、清楚、現代、公共服務導向。
+避免：盾牌、勾勾、過度科技感、複雜漸層。
+
+先搜尋適合的 style、color、industry 規則，
+產生 3 個 design brief，每個包含概念、字標方向、色彩與風險。
+我選定 brief 後再產生圖像。</code></pre>
+
+        <h3>Icon 使用情境</h3>
+        <pre><code>請使用 design 的 Icon 流程，為後台系統建立 12 個 SVG icon。
+類別：dashboard、users、orders、billing、reports、settings 等。
+風格：outlined、rounded、2px stroke、24px grid。
+顏色使用 currentColor，不寫固定色。
+
+請先產生 3 個代表 icon 作為風格樣本；
+確認後再批次產生全部，並輸出 16、24、32、48 px 預覽。</code></pre>
+
+        <h3>可用腳本範例</h3>
+        <pre><code># Logo brief
+python .claude\skills\design\scripts\logo\search.py ^
+  "government digital service trustworthy" --design-brief -p "CivicFlow"
+
+# SVG icon
+python .claude\skills\design\scripts\icon\generate.py ^
+  --prompt "settings gear" --style outlined --sizes "16,24,32,48"</code></pre>
+      </section>
+
+      <section id="cip">
+        <h2>12. CIP：企業識別應用與 Mockup</h2>
+        <p>CIP 流程可將既有 Logo 與品牌規範延伸成名片、信紙、識別證、招牌、車體、服飾、包裝等 Mockup，並可組成 HTML 提案。</p>
+
+        <h3>使用情境</h3>
+        <pre><code>請使用 design 的 CIP 流程，為「TopGroup Consulting」建立企業識別提案。
+現有 Logo：assets/brand/topgroup-logo.png
+產業：企業管理顧問
+風格：精準、成熟、國際、低調高級
+
+第一階段先建立 CIP brief 與 deliverable 優先順序。
+第二階段產生：
+- 名片正反面
+- A4 信紙
+- Email signature
+- 員工識別證
+- 辦公室接待牆
+
+所有 mockup 必須保持 Logo 比例與安全留白。
+最後將核准版本整理成 HTML presentation。</code></pre>
+
+        <div class="callout warn"><strong>實務建議：</strong>先完成 brand guidelines 與 Logo 核准，再開始 CIP，否則每次品牌調整都會造成所有 mockup 重做。</div>
+      </section>
+
+      <section id="social">
+        <h2>13. Social Photos：多平台社群圖片</h2>
+        <p>Social Photos 與 Banner 不完全相同：Banner 偏向封面、Header、Hero 與廣告；Social Photos 偏向貼文、Story、Carousel、縮圖等內容資產，通常需要同一概念適配多個比例。</p>
+
+        <h3>使用情境</h3>
+        <pre><code>請使用 design 的 Social Photos 流程，
+為「2026 Developer Productivity Report」建立上線圖組。
+
+平台與尺寸：
+- LinkedIn 1200×627
+- X 1200×675
+- Instagram Post 1080×1080
+- Instagram Story 1080×1920
+- YouTube Thumbnail 1280×720
+
+素材：docs/report-summary.md、assets/brand/logo.svg
+品牌：讀取 docs/brand-guidelines.md
+主訊息：「工程師每週有 7.4 小時耗在可自動化工作」
+CTA：「下載完整報告」
+
+先提出 3 個 concept，我確認後再建立 HTML/CSS 與圖片。
+每個比例需重新排版，不可只裁切；完成後逐張視覺檢查。</code></pre>
+      </section>
+
+      <section id="workflows">
+        <h2>14. 多技能工作流程</h2>
+        <h3>14.1 新產品從品牌到 UI</h3>
+        <pre><code>brand
+  ↓ 建立 brand-guidelines.md
+design-system
+  ↓ 建立 design-tokens.json / .css 與 component specs
+ui-ux-pro-max
+  ↓ 決定頁面模式、UX 規則、技術棧建議
+ui-styling
+  ↓ 實作 Tailwind / shadcn 元件
+banner-design / social photos
+  ↓ 建立上市與行銷素材</code></pre>
+        <span class="prompt-label">整體協作 Prompt</span>
+        <pre><code>請依照 brand → design-system → ui-ux-pro-max → ui-styling 的順序，
+為這個專案建立可維護的產品設計基礎。
+
+每一階段完成後先停下來讓我確認；
+上一階段產物必須成為下一階段的 source of truth。
+不得在 UI 元件或行銷素材中重新發明顏色、字體或 icon style。</code></pre>
+
+        <h3>14.2 既有網站視覺重整</h3>
+        <ol>
+          <li><code>brand</code>：盤點 Logo、色彩、字體與品牌一致性。</li>
+          <li><code>design-system</code>：將硬編碼值映射成三層 tokens。</li>
+          <li><code>ui-ux-pro-max</code>：審查 UX、無障礙、responsive 與反模式。</li>
+          <li><code>ui-styling</code>：逐元件遷移，不一次重寫整站。</li>
+        </ol>
+
+        <h3>14.3 行銷活動素材組</h3>
+        <ol>
+          <li><code>brand</code>：注入品牌 context。</li>
+          <li><code>banner-design</code>：封面、廣告、Hero。</li>
+          <li><code>design / Social Photos</code>：貼文、Story、Thumbnail。</li>
+          <li><code>slides</code>：活動簡報或產品提案。</li>
+        </ol>
+      </section>
+
+      <section id="prompting">
+        <h2>15. 如何寫出有效 Prompt</h2>
+        <h3>建議公式</h3>
+        <pre><code>請使用 [Skill]
+完成 [具體成果]
+
+背景：
+- 產品／活動：
+- 目標受眾：
+- 使用平台／技術棧：
+- 品牌規範與素材位置：
+
+內容：
+- 主訊息：
+- 次要內容：
+- CTA：
+
+限制：
+- 尺寸／格式：
+- Accessibility／Responsive：
+- 禁止事項：
+
+流程：
+1. 先分析／搜尋／提出方向
+2. 等我確認
+3. 再實作與輸出
+4. 實際檢查並修正
+
+交付：
+- 檔案格式
+- 輸出路徑
+- 方案數量
+- 設計理由</code></pre>
+
+        <h3>差的 Prompt</h3>
+        <pre><code>做一個好看的 banner。</code></pre>
+        <p>問題：不知道平台、尺寸、目的、文字、品牌、受眾與輸出格式。</p>
+
+        <h3>改善後</h3>
+        <pre><code>請使用 banner-design，製作 2 款 1584×396 LinkedIn 個人 Banner。
+目標是建立「企業 AI 導入顧問」的專業形象。
+主標：「把 AI 從 Demo 帶進 Production」
+風格：minimal enterprise；品牌色深藍、青綠、白。
+保留左下頭像遮擋區，輸出 HTML 與 PNG，先提供構圖草案。</code></pre>
+
+        <h3>避免一次要求過多</h3>
+        <p>完整品牌專案應分階段核准。若一次要求 Logo、網站、Banner、CIP、Slides 全部完成，AI 容易在尚未確認品牌方向前大量產生需要重做的資產。</p>
+      </section>
+
+      <section id="dependencies">
+        <h2>16. 額外工具、API 與功能限制</h2>
+        <table>
+          <thead><tr><th>功能</th><th>只靠 Skill 文件可完成</th><th>完整輸出可能需要</th></tr></thead>
+          <tbody>
+            <tr><td>ui-ux-pro-max 查詢</td><td>是</td><td>Python 3；核心腳本不需外部套件或網路。</td></tr>
+            <tr><td>brand 規範與 tokens 同步</td><td>大致可</td><td>Node.js；圖片色彩抽取依腳本環境。</td></tr>
+            <tr><td>design-system</td><td>是</td><td>Node.js 執行 token generator／validator。</td></tr>
+            <tr><td>ui-styling</td><td>可產生／修改程式碼</td><td>專案需有 Tailwind／React；新增 shadcn 元件需要 npm 網路。</td></tr>
+            <tr><td>slides HTML</td><td>可建立</td><td>Chart.js CDN 或本機 package；圖片來源可能需要網路。</td></tr>
+            <tr><td>Banner HTML/CSS</td><td>可建立</td><td>精確 PNG 匯出需要瀏覽器 screenshot 工具。</td></tr>
+            <tr><td>AI 生成 Banner 視覺／Logo／CIP</td><td>否</td><td>相關 image skill、Gemini API key、google-genai／Pillow 等。</td></tr>
+            <tr><td>視覺檢查</td><td>否</td><td>Playwright、Chrome DevTools 或其他瀏覽器自動化工具。</td></tr>
+          </tbody>
+        </table>
+        <div class="callout danger">
+          <strong>Banner 的重要限制：</strong>repo 內的 <code>banner-design</code> 工作流引用 <code>frontend-design</code>、<code>ai-artist</code>、<code>ai-multimodal</code>、<code>chrome-devtools</code> 等其他 Skill。這些不一定隨 UI/UX Pro Max 基礎安裝一併存在。若缺少相依工具，仍可要求它完成需求分析、art direction、尺寸規格與 HTML/CSS，但 AI 圖像生成或 PNG 匯出可能無法完成。
+        </div>
+        <div class="callout warn">
+          <strong>資料與授權：</strong>不要將公司機密、個資、未公開產品資料送往外部圖像 API。使用 Logo、字型、照片與圖示時，仍需自行確認商用授權。
+        </div>
+      </section>
+
+      <section id="quick">
+        <h2>17. Prompt 快速庫</h2>
+        <table>
+          <thead><tr><th>需求</th><th>一句話 Prompt</th></tr></thead>
+          <tbody>
+            <tr><td>新 Dashboard</td><td>請使用 ui-ux-pro-max 為企業營運 Dashboard 產生 design system，補查 table/filter UX 與 React stack，再使用 ui-styling 實作。</td></tr>
+            <tr><td>UX Review</td><td>請使用 ui-ux-pro-max 審查目前頁面，依 Blocker/High/Medium/Low 列出 accessibility、responsive 與 interaction 問題。</td></tr>
+            <tr><td>LinkedIn Banner</td><td>請使用 banner-design 製作 3 款 1584×396 LinkedIn Banner，先提出 art direction，再輸出 HTML 與 PNG。</td></tr>
+            <tr><td>品牌規範</td><td>請使用 brand 建立 docs/brand-guidelines.md，涵蓋 voice、color、typography、logo、imagery、icons 與 Do/Don't。</td></tr>
+            <tr><td>更新品牌色</td><td>請使用 brand update 修改品牌色，並同步 brand-guidelines、design-tokens.json 與 design-tokens.css。</td></tr>
+            <tr><td>Design Tokens</td><td>請使用 design-system 將現有樣式整理為 primitive、semantic、component 三層 tokens，並產生 light/dark mapping。</td></tr>
+            <tr><td>Button Spec</td><td>請使用 design-system 建立 Button 的 variants、sizes、states、tokens 與 accessibility 規格。</td></tr>
+            <tr><td>shadcn 元件</td><td>請使用 ui-styling 以 shadcn/ui + Tailwind 實作可存取 Dialog，使用現有 tokens 並支援 dark mode。</td></tr>
+            <tr><td>簡報</td><td>請使用 slides create 將這份報告轉為 10 頁決策簡報，使用 brand tokens、Chart.js、鍵盤導覽與 speaker notes。</td></tr>
+            <tr><td>Logo</td><td>請使用 design 的 Logo 流程先搜尋產業規則並提出 3 個 brief，我確認後再生成 Logo。</td></tr>
+            <tr><td>Icon Set</td><td>請使用 design 的 Icon 流程建立 outlined SVG icon set，使用 currentColor、24px grid 與一致 stroke。</td></tr>
+            <tr><td>CIP</td><td>請使用 design 的 CIP 流程，以核准 Logo 建立名片、信紙、識別證與接待牆 mockup。</td></tr>
+            <tr><td>社群圖組</td><td>請使用 design 的 Social Photos 流程，將同一活動概念適配 LinkedIn、X、Instagram 與 YouTube 尺寸。</td></tr>
+          </tbody>
+        </table>
+        <p class="small"><strong>來源：</strong>本手冊依 repository 中實際的 <code>banner-design</code>、<code>brand</code>、<code>design</code>、<code>design-system</code>、<code>slides</code>、<code>ui-styling</code>、<code>ui-ux-pro-max</code> SKILL.md、references、templates 與 scripts 整理。不同 AI 平台的命令入口可能不同，但自然語言 Prompt 的操作原則相同。</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    本文件為非官方繁體中文操作手冊，內容聚焦安裝後的實際使用。上游 Skill、模型與工具相依可能隨版本變更，請以專案中的最新 SKILL.md 為準。
+  </footer>
+</body>
+</html>

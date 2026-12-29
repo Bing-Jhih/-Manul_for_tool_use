@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CodeGraph Repo 分析與使用手冊（繁體中文）</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f8;
+      --text: #172033;
+      --muted: #5c687c;
+      --line: #d8e0ea;
+      --brand: #0969da;
+      --brand-2: #6f42c1;
+      --good: #1a7f37;
+      --warn: #9a6700;
+      --danger: #cf222e;
+      --code: #0d1117;
+      --code-text: #e6edf3;
+      --shadow: 0 12px 34px rgba(31, 45, 61, .09);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-2: #21262d;
+        --text: #e6edf3;
+        --muted: #9da7b3;
+        --line: #30363d;
+        --brand: #58a6ff;
+        --brand-2: #bc8cff;
+        --good: #3fb950;
+        --warn: #d29922;
+        --danger: #f85149;
+        --code: #010409;
+        --code-text: #e6edf3;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--brand); }
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+    aside {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      padding: 22px 18px; background: var(--surface); border-right: 1px solid var(--line);
+    }
+    .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+    .logo span { color: var(--brand); }
+    .snapshot { margin: 8px 0 20px; color: var(--muted); font-size: .78rem; }
+    nav a {
+      display: block; padding: 7px 10px; margin: 2px 0; color: var(--muted);
+      text-decoration: none; border-radius: 7px; font-size: .9rem;
+    }
+    nav a:hover { color: var(--text); background: var(--surface-2); }
+    main { width: min(1120px, 100%); padding: 44px 48px 80px; }
+    header.hero {
+      position: relative; overflow: hidden; padding: 38px;
+      border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
+    }
+    header.hero::after {
+      content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: -90px;
+      border-radius: 50%; background: linear-gradient(135deg, var(--brand), var(--brand-2)); opacity: .12;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { margin-top: 52px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 1.7rem; }
+    h3 { margin-top: 28px; font-size: 1.16rem; }
+    h4 { margin-bottom: 4px; }
+    p { margin: .65em 0; }
+    .lede { max-width: 800px; color: var(--muted); font-size: 1.08rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface-2); font-size: .8rem; font-weight: 650;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      padding: 20px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface); box-shadow: var(--shadow);
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .metric { font-size: 1.9rem; font-weight: 800; color: var(--brand); line-height: 1.2; }
+    .muted, small { color: var(--muted); }
+    .callout {
+      margin: 18px 0; padding: 15px 18px; border-left: 4px solid var(--brand);
+      border-radius: 0 10px 10px 0; background: var(--surface-2);
+    }
+    .callout.warn { border-left-color: var(--warn); }
+    .callout.good { border-left-color: var(--good); }
+    .callout.danger { border-left-color: var(--danger); }
+    pre {
+      position: relative; overflow-x: auto; padding: 18px; border-radius: 12px;
+      background: var(--code); color: var(--code-text); font: 13px/1.6 Consolas, "Cascadia Code", monospace;
+    }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    :not(pre) > code { padding: .13em .35em; border-radius: 5px; background: var(--surface-2); color: var(--brand-2); }
+    .copy {
+      position: absolute; top: 8px; right: 8px; border: 1px solid #49515d; border-radius: 6px;
+      padding: 4px 8px; color: #c9d1d9; background: #21262d; cursor: pointer; font-size: 11px;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: .92rem; }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); }
+    tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+    .diagram {
+      overflow-x: auto; padding: 20px; border: 1px solid var(--line);
+      border-radius: 14px; background: var(--surface);
+    }
+    .diagram svg { min-width: 820px; width: 100%; height: auto; }
+    .steps { counter-reset: step; display: grid; gap: 12px; }
+    .step {
+      position: relative; padding: 17px 18px 17px 60px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface);
+    }
+    .step::before {
+      counter-increment: step; content: counter(step); position: absolute; left: 16px; top: 16px;
+      width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+      background: var(--brand); color: white; font-weight: 800;
+    }
+    .tree { white-space: pre; overflow-x: auto; padding: 18px; background: var(--surface-2); border-radius: 12px; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { margin: 8px 0; }
+    .checklist li::before { content: "✓"; margin-right: 9px; color: var(--good); font-weight: 800; }
+    .risk { color: var(--warn); font-weight: 700; }
+    .verdict {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); font-weight: 750;
+    }
+    footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    @media (max-width: 900px) {
+      .layout { display: block; }
+      aside { position: relative; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      nav { display: flex; overflow-x: auto; gap: 4px; }
+      nav a { white-space: nowrap; }
+      main { padding: 26px 18px 60px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      header.hero { padding: 25px; }
+    }
+    @media print {
+      body { background: white; color: black; }
+      aside, .copy { display: none !important; }
+      .layout { display: block; }
+      main { width: 100%; padding: 0; }
+      .card, header.hero, .diagram { box-shadow: none; break-inside: avoid; }
+      a { color: black; text-decoration: none; }
+      pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo"><span>CodeGraph</span> 分析手冊</div>
+    <div class="snapshot">zh-TW · 分析快照 2026-08-25</div>
+    <nav aria-label="章節導覽">
+      <a href="#summary">1. 執行摘要</a>
+      <a href="#positioning">2. 專案定位</a>
+      <a href="#architecture">3. 系統架構</a>
+      <a href="#repository">4. Repo 結構</a>
+      <a href="#model">5. 圖譜資料模型</a>
+      <a href="#features">6. 功能與支援範圍</a>
+      <a href="#install">7. 安裝與初始化</a>
+      <a href="#daily">8. 日常使用手冊</a>
+      <a href="#mcp">9. MCP 與 AI Agent</a>
+      <a href="#config">10. 設定與環境變數</a>
+      <a href="#ci">11. CI 與 SDK</a>
+      <a href="#ops">12. 維運與疑難排解</a>
+      <a href="#assessment">13. 技術評估</a>
+      <a href="#sources">14. 分析依據</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <h1>CodeGraph Repo<br>分析與使用手冊</h1>
+      <p class="lede">針對 <a href="https://github.com/colbymchenry/codegraph">colbymchenry/codegraph</a> 的繁體中文技術解讀，涵蓋架構、資料流程、安裝、CLI、MCP、設定、CI、SDK、限制與導入建議。</p>
+      <div class="badges">
+        <span class="badge">版本 1.5.0</span>
+        <span class="badge">MIT License</span>
+        <span class="badge">TypeScript + Rust</span>
+        <span class="badge">SQLite FTS5</span>
+        <span class="badge">Tree-sitter / WASM</span>
+        <span class="badge">100% 本機索引</span>
+      </div>
+    </header>
+
+    <section id="summary">
+      <h2>1. 執行摘要</h2>
+      <p><strong>CodeGraph 是一套給 AI 程式代理使用的本機語意程式碼圖譜。</strong>它預先解析專案，將函式、類別、方法、路由、匯入與呼叫關係寫入 SQLite，讓代理不必反覆使用 grep、glob 與逐檔讀取，即可用一個自然語言查詢取得相關原始碼、呼叫路徑及變更影響範圍。</p>
+      <div class="grid three">
+        <div class="card"><div class="metric">180</div><div>核心 TypeScript 原始檔</div></div>
+        <div class="card"><div class="metric">24</div><div>Rust kernel 原始檔</div></div>
+        <div class="card"><div class="metric">189</div><div>Vitest 測試檔</div></div>
+        <div class="card"><div class="metric">29</div><div>內附 Tree-sitter WASM grammar</div></div>
+        <div class="card"><div class="metric">~78.8K</div><div>核心 TypeScript 行數</div></div>
+        <div class="card"><div class="metric">~22.6K</div><div>Rust kernel 行數</div></div>
+      </div>
+      <div class="callout good"><strong>適合：</strong>大型、多語言、跨框架的程式庫；需要快速回答「某流程如何運作」、「改動會影響哪裡」、「哪些測試應執行」的 AI 輔助開發情境。</div>
+      <div class="callout warn"><strong>核心取捨：</strong>它能減少搜尋工具呼叫與重複讀檔，但一次 <code>explore</code> 會傳回較密集的原始碼內容，長對話仍須留意 context window 佔用。</div>
+    </section>
+
+    <section id="positioning">
+      <h2>2. 專案定位與解決的問題</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>傳統代理探索</h3>
+          <p>先搜尋關鍵字，再逐一讀檔、推導匯入與呼叫關係；遇到 callback、事件、框架路由或跨語言橋接時容易中斷。</p>
+        </div>
+        <div class="card">
+          <h3>CodeGraph 方法</h3>
+          <p>先建立可查詢圖譜；代理透過 <code>codegraph_explore</code> 一次取得命中符號、逐行原始碼、關係圖及 blast radius。</p>
+        </div>
+      </div>
+      <h3>主要能力</h3>
+      <ul class="checklist">
+        <li>符號搜尋：函式、類別、方法、型別、元件、路由等。</li>
+        <li>呼叫圖：callers、callees、跨檔呼叫路徑。</li>
+        <li>影響分析：向上追蹤依賴，估計變更爆炸半徑。</li>
+        <li>框架感知：將路由、handler、事件、UI 元件與動態 dispatch 連起來。</li>
+        <li>自動同步：MCP server 啟動後監看檔案變更並做增量更新。</li>
+        <li>受影響測試：由異動檔案反查應執行的測試。</li>
+        <li>多入口：CLI、MCP server 與 TypeScript API。</li>
+      </ul>
+    </section>
+
+    <section id="architecture">
+      <h2>3. 系統架構</h2>
+      <div class="diagram" role="img" aria-label="CodeGraph 架構圖">
+        <svg viewBox="0 0 1060 430" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+            <style>
+              .b{rx:12;stroke:#334155;stroke-width:2}.t{font:600 16px 'Segoe UI','Microsoft JhengHei',sans-serif;fill:#0f172a}.s{font:13px 'Segoe UI','Microsoft JhengHei',sans-serif;fill:#334155}.a{stroke:#64748b;stroke-width:2;marker-end:url(#arrow)}
+            </style>
+          </defs>
+          <rect class="b" x="20" y="62" width="160" height="92" fill="#bfdbfe"/><text class="t" x="100" y="91" text-anchor="middle">原始碼檔案</text><text class="s" x="100" y="117" text-anchor="middle">Git / 檔案系統</text><text class="s" x="100" y="138" text-anchor="middle">多語言專案</text>
+          <rect class="b" x="225" y="42" width="185" height="132" fill="#bbf7d0"/><text class="t" x="317" y="75" text-anchor="middle">抽取層</text><text class="s" x="317" y="101" text-anchor="middle">Tree-sitter WASM</text><text class="s" x="317" y="122" text-anchor="middle">Rust native kernel</text><text class="s" x="317" y="143" text-anchor="middle">Worker pool</text>
+          <rect class="b" x="458" y="42" width="180" height="132" fill="#ddd6fe"/><text class="t" x="548" y="75" text-anchor="middle">本機儲存</text><text class="s" x="548" y="101" text-anchor="middle">SQLite + WAL</text><text class="s" x="548" y="122" text-anchor="middle">nodes / edges / files</text><text class="s" x="548" y="143" text-anchor="middle">FTS5 全文索引</text>
+          <rect class="b" x="685" y="42" width="185" height="132" fill="#fde68a"/><text class="t" x="777" y="75" text-anchor="middle">解析與合成</text><text class="s" x="777" y="101" text-anchor="middle">imports / calls</text><text class="s" x="777" y="122" text-anchor="middle">framework resolvers</text><text class="s" x="777" y="143" text-anchor="middle">heuristic edges</text>
+          <rect class="b" x="900" y="42" width="140" height="132" fill="#fecaca"/><text class="t" x="970" y="75" text-anchor="middle">查詢層</text><text class="s" x="970" y="101" text-anchor="middle">搜尋 / 遍歷</text><text class="s" x="970" y="122" text-anchor="middle">影響分析</text><text class="s" x="970" y="143" text-anchor="middle">Context Builder</text>
+          <line class="a" x1="180" y1="108" x2="220" y2="108"/><line class="a" x1="410" y1="108" x2="453" y2="108"/><line class="a" x1="638" y1="108" x2="680" y2="108"/><line class="a" x1="870" y1="108" x2="895" y2="108"/>
+          <rect class="b" x="180" y="264" width="210" height="105" fill="#bae6fd"/><text class="t" x="285" y="297" text-anchor="middle">CLI</text><text class="s" x="285" y="323" text-anchor="middle">explore / query / impact</text><text class="s" x="285" y="344" text-anchor="middle">affected / files / status</text>
+          <rect class="b" x="425" y="264" width="210" height="105" fill="#c7d2fe"/><text class="t" x="530" y="297" text-anchor="middle">MCP Server</text><text class="s" x="530" y="323" text-anchor="middle">預設暴露 explore</text><text class="s" x="530" y="344" text-anchor="middle">daemon + auto-sync</text>
+          <rect class="b" x="670" y="264" width="210" height="105" fill="#fed7aa"/><text class="t" x="775" y="297" text-anchor="middle">TypeScript SDK</text><text class="s" x="775" y="323" text-anchor="middle">CodeGraph facade</text><text class="s" x="775" y="344" text-anchor="middle">低階 DB / Query API</text>
+          <line class="a" x1="970" y1="174" x2="775" y2="258"/><line class="a" x1="970" y1="174" x2="530" y2="258"/><line class="a" x1="970" y1="174" x2="285" y2="258"/>
+          <path d="M320 264 C240 220 160 205 100 159" fill="none" class="a"/><text class="s" x="155" y="214">檔案監看與增量同步</text>
+        </svg>
+      </div>
+      <h3>索引流程</h3>
+      <div class="steps">
+        <div class="step"><strong>掃描：</strong>依副檔名、Git 追蹤狀態、<code>.gitignore</code>、內建排除目錄與 <code>codegraph.json</code> 決定索引範圍；預設跳過超過 1 MB 的檔案。</div>
+        <div class="step"><strong>抽取：</strong>Tree-sitter 產生 AST，由語言 extractor 擷取 node、edge 與尚未解析的 reference；重度解析在 worker thread 執行。</div>
+        <div class="step"><strong>儲存：</strong>寫入 <code>.codegraph/codegraph.db</code>；SQLite 使用 WAL，符號名稱、qualified name、docstring、signature 另建 FTS5。</div>
+        <div class="step"><strong>解析：</strong>解析 import、呼叫、繼承、workspace package 與 path alias，再由框架 resolver 補上路由及語意關係。</div>
+        <div class="step"><strong>動態邊合成：</strong>針對 callback、observer、事件、介面實作、React render、JSX child、跨語言 bridge 等靜態分析斷點建立 heuristic edge。</div>
+        <div class="step"><strong>查詢與 Context：</strong>結合 FTS 搜尋、圖遍歷、檔案相關度與輸出預算，回傳可直接給 AI 使用的逐行原始碼。</div>
+      </div>
+    </section>
+
+    <section id="repository">
+      <h2>4. Repo 結構與模組責任</h2>
+      <div class="tree">codegraph/
+├─ src/
+│  ├─ bin/              CLI 指令、版本檢查、錯誤監督
+│  ├─ context/          搜尋結果排序、程式碼片段與上下文輸出
+│  ├─ db/               SQLite schema、migration、查詢與 WAL 管理
+│  ├─ extraction/       掃描、grammar、各語言 extractor、worker pool
+│  ├─ graph/            callers/callees/impact 等圖查詢
+│  ├─ installer/        各 AI agent 的偵測與 MCP 設定寫入
+│  ├─ mcp/              MCP transport、daemon、tools、session
+│  ├─ resolution/       import/name resolution、framework、edge synthesis
+│  ├─ search/           query parser、identifier segmentation、path ranking
+│  ├─ sync/             watcher、git hooks、worktree 與增量同步
+│  ├─ telemetry/        匿名統計的本機彙總與傳送
+│  └─ index.ts          CodeGraph facade 與公開 SDK
+├─ codegraph-kernel/    Rust 原生抽取核心
+├─ __tests__/           單元、整合、效能與大量語言/框架案例
+├─ site/                Astro 文件網站
+├─ telemetry-worker/    Cloudflare telemetry ingest
+├─ telemetry-dashboard/ 匿名指標管理介面
+├─ install.ps1 / .sh    自包含 CLI 安裝器
+└─ package.json         npm 套件與建置入口</div>
+      <p><strong>設計特徵：</strong>TypeScript 負責 orchestration、資料庫、解析、MCP 與產品介面；Rust kernel 負責高效能原生抽取。WASM grammar 作為通用跨平台解析層，並以 worker recycling 控制 WASM 線性記憶體成長。</p>
+    </section>
+
+    <section id="model">
+      <h2>5. 圖譜資料模型</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Nodes</h3>
+          <p>代表檔案與程式符號。包含名稱、qualified name、語言、行列範圍、signature、docstring、visibility、async/static/abstract 等屬性。</p>
+        </div>
+        <div class="card">
+          <h3>Edges</h3>
+          <p>代表符號關係，保存 source、target、kind、位置、metadata 與 provenance；唯一索引避免重複邊。</p>
+        </div>
+        <div class="card">
+          <h3>Files</h3>
+          <p>保存 content hash、語言、大小、修改與索引時間、node count、錯誤及 generated 判定。</p>
+        </div>
+        <div class="card">
+          <h3>Unresolved References</h3>
+          <p>暫存待解析或失敗 reference，讓後續 sync 在新定義出現時可重試並重新綁定。</p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>類型</th><th>固定 vocabulary</th></tr></thead>
+        <tbody>
+          <tr><td>Node kinds</td><td><code>file</code>, <code>module</code>, <code>class</code>, <code>struct</code>, <code>interface</code>, <code>trait</code>, <code>protocol</code>, <code>function</code>, <code>method</code>, <code>property</code>, <code>field</code>, <code>variable</code>, <code>constant</code>, <code>enum</code>, <code>enum_member</code>, <code>type_alias</code>, <code>namespace</code>, <code>parameter</code>, <code>import</code>, <code>export</code>, <code>route</code>, <code>component</code></td></tr>
+          <tr><td>Edge kinds</td><td><code>contains</code>, <code>calls</code>, <code>imports</code>, <code>exports</code>, <code>extends</code>, <code>implements</code>, <code>references</code>, <code>type_of</code>, <code>returns</code>, <code>instantiates</code>, <code>overrides</code>, <code>decorates</code></td></tr>
+        </tbody>
+      </table>
+      <p>由 AST 直接得到的關係是一般 edge；推論出的動態關係會標記 <code>provenance: "heuristic"</code>，使使用者與代理能辨識其可信度來源。</p>
+    </section>
+
+    <section id="features">
+      <h2>6. 功能與支援範圍</h2>
+      <h3>語言與格式</h3>
+      <p>目前原始碼 extension map 涵蓋 TypeScript/TSX、JavaScript/JSX、ArkTS、Python、Go、Rust、Java、C、C++、C#、Razor、PHP、Ruby、Swift、Kotlin、Dart、Scala、Lua、Luau、R、Objective-C、Solidity、CFML、COBOL、VB.NET、Erlang、Terraform/OpenTofu、Nix，以及 Svelte、Vue、Astro、Liquid、Pascal/Delphi；另以檔案層或專用 extractor 處理 YAML、Twig、XML/MyBatis、Spring properties、Play routes、Shopify JSON 等。</p>
+      <div class="callout"><strong>注意：</strong>「可解析」不代表每種語言的語意深度完全相同。Objective-C 文件明示為部分支援；模板與設定格式通常採專用抽取或檔案層追蹤。</div>
+      <h3>框架 resolver</h3>
+      <p>原始碼 registry 包含 Laravel、Drupal、Express、NestJS、React、Svelte、Vue、Astro、Django、Flask、FastAPI、Rails、Spring、Play、Go、GoFrame、Rust、ASP.NET、SwiftUI、UIKit、Vapor，以及 Swift↔Objective-C、React Native、Expo Modules、Fabric、CICS、Terraform 等解析器。</p>
+      <h3>Agent 整合</h3>
+      <p>安裝器目前登錄 11 個 target：Claude Code、Cursor、Codex CLI、opencode、Hermes Agent、Gemini CLI、Antigravity IDE、Kiro、GitHub Copilot for VS Code、GitHub Copilot CLI、GitHub Copilot for JetBrains。</p>
+    </section>
+
+    <section id="install">
+      <h2>7. 安裝與初始化</h2>
+      <h3>Windows 建議流程</h3>
+      <pre><button class="copy">複製</button># 1. 安裝自包含版本（PowerShell）
+irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex
+
+# 2. 關閉並重新開啟終端機，連接 AI agent
+codegraph install
+
+# 3. 在每個專案建立圖譜
+Set-Location D:\path\to\your-project
+codegraph init
+
+# 4. 確認狀態
+codegraph status</pre>
+      <h3>已有 Node.js 時</h3>
+      <pre><button class="copy">複製</button>npm install -g @colbymchenry/codegraph
+codegraph install
+codegraph init D:\path\to\your-project</pre>
+      <p>官方自包含 CLI 內附 runtime，不需另行編譯。若直接以原始 npm library 嵌入程式，則 SDK 需要 Node 22.5+ 的 <code>node:sqlite</code>；套件 <code>engines</code> 宣告 Node 20–24，而 CLI 會阻擋 Node 25 的已知 WASM/JIT 問題。</p>
+      <h3>非互動安裝</h3>
+      <pre><button class="copy">複製</button># 自動偵測 agent，安裝全域設定
+codegraph install --yes
+
+# 明確設定 GitHub Copilot CLI 與 VS Code
+codegraph install --target=copilot-cli,copilot-vscode --location=global --yes
+
+# 僅列印某 agent 的 MCP 設定，不寫檔
+codegraph install --print-config copilot-cli</pre>
+      <div class="callout warn">安裝器只負責「連接 agent」，不會索引專案；每個專案仍需執行一次 <code>codegraph init</code>。安裝後也應重新啟動 IDE 或 agent，讓 MCP 設定生效。</div>
+    </section>
+
+    <section id="daily">
+      <h2>8. 日常使用手冊</h2>
+      <h3>優先使用 explore</h3>
+      <pre><button class="copy">複製</button>codegraph explore "登入流程如何從 HTTP route 到資料庫？"
+codegraph explore "UserService createUser audit log"
+codegraph explore "修改 AuthMiddleware 可能影響哪些流程？"</pre>
+      <p><code>explore</code> 接受自然語言或符號/檔名組合，回傳相關符號的逐行原始碼、檔案分組、關係路徑與影響摘要。這是日常理解程式碼的第一選擇。</p>
+      <table>
+        <thead><tr><th>目的</th><th>命令</th><th>常用選項</th></tr></thead>
+        <tbody>
+          <tr><td>初始化並完整索引</td><td><code>codegraph init [path]</code></td><td><code>--force</code>, <code>--verbose</code></td></tr>
+          <tr><td>完整重建</td><td><code>codegraph index [path]</code></td><td><code>--force</code>, <code>--quiet</code>, <code>--verbose</code></td></tr>
+          <tr><td>增量更新</td><td><code>codegraph sync [path]</code></td><td><code>--quiet</code></td></tr>
+          <tr><td>健康檢查</td><td><code>codegraph status [path]</code></td><td><code>--json</code></td></tr>
+          <tr><td>自然語言探索</td><td><code>codegraph explore &lt;query...&gt;</code></td><td><code>--path</code>, <code>--max-files</code></td></tr>
+          <tr><td>符號或檔案詳情</td><td><code>codegraph node [name]</code></td><td><code>--file</code>, <code>--offset</code>, <code>--limit</code>, <code>--symbols-only</code></td></tr>
+          <tr><td>符號搜尋</td><td><code>codegraph query &lt;search&gt;</code></td><td><code>--kind</code>, <code>--limit</code>, <code>--json</code></td></tr>
+          <tr><td>呼叫者 / 被呼叫者</td><td><code>codegraph callers|callees &lt;symbol&gt;</code></td><td><code>--limit</code>, <code>--json</code></td></tr>
+          <tr><td>影響範圍</td><td><code>codegraph impact &lt;symbol&gt;</code></td><td><code>--depth</code>, <code>--json</code></td></tr>
+          <tr><td>檔案樹</td><td><code>codegraph files</code></td><td><code>--filter</code>, <code>--pattern</code>, <code>--format</code>, <code>--max-depth</code></td></tr>
+          <tr><td>受影響測試</td><td><code>codegraph affected [files...]</code></td><td><code>--stdin</code>, <code>--depth</code>, <code>--filter</code>, <code>--quiet</code></td></tr>
+          <tr><td>解除殘留鎖</td><td><code>codegraph unlock [path]</code></td><td>僅在無索引程序運作時使用</td></tr>
+          <tr><td>升級</td><td><code>codegraph upgrade [version]</code></td><td><code>--check</code>, <code>--force</code></td></tr>
+        </tbody>
+      </table>
+      <h3>推薦工作模式</h3>
+      <pre><button class="copy">複製</button># 理解流程
+codegraph explore "訂單建立、付款與庫存扣減的完整呼叫路徑"
+
+# 精準查符號
+codegraph query OrderService --kind class --limit 10
+codegraph node OrderService
+
+# 改動前評估
+codegraph impact calculatePrice --depth 3
+
+# 程式變更後，通常 watcher 會自動同步；必要時手動執行
+codegraph sync
+codegraph status</pre>
+    </section>
+
+    <section id="mcp">
+      <h2>9. MCP 與 AI Agent</h2>
+      <p>Agent 會自動啟動隱藏命令 <code>codegraph serve --mcp</code>。若工作區沒有有效的 <code>.codegraph</code> 索引，server 會保持 inactive 且不列出工具，不會強迫使用者索引。</p>
+      <h3>預設工具策略</h3>
+      <p>預設只列出 <code>codegraph_explore</code>。這是刻意的產品決策：以單一高能力工具降低代理選錯工具的機率。其餘工具仍存在，但預設不顯示：</p>
+      <table>
+        <thead><tr><th>MCP 工具</th><th>用途</th><th>CLI 對應</th></tr></thead>
+        <tbody>
+          <tr><td><code>codegraph_explore</code></td><td>自然語言查詢、相關原始碼、路徑與影響摘要</td><td><code>explore</code></td></tr>
+          <tr><td><code>codegraph_node</code></td><td>單一符號或檔案內容與關係</td><td><code>node</code></td></tr>
+          <tr><td><code>codegraph_search</code></td><td>符號位置搜尋</td><td><code>query</code></td></tr>
+          <tr><td><code>codegraph_callers</code></td><td>呼叫者</td><td><code>callers</code></td></tr>
+          <tr><td><code>codegraph_callees</code></td><td>被呼叫者</td><td><code>callees</code></td></tr>
+          <tr><td><code>codegraph_impact</code></td><td>變更影響半徑</td><td><code>impact</code></td></tr>
+          <tr><td><code>codegraph_files</code></td><td>索引檔案結構</td><td><code>files</code></td></tr>
+          <tr><td><code>codegraph_status</code></td><td>索引健康狀態</td><td><code>status</code></td></tr>
+        </tbody>
+      </table>
+      <pre><button class="copy">複製</button># PowerShell：替目前 shell 開啟更多 MCP 工具
+$env:CODEGRAPH_MCP_TOOLS = "explore,node,search,callers"
+
+# 啟動 agent 前設定；agent 會自行啟動 MCP server</pre>
+      <h3>手動 MCP 設定範例</h3>
+      <pre><button class="copy">複製</button>{
+  "mcpServers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": ["serve", "--mcp"]
+    }
+  }
+}</pre>
+    </section>
+
+    <section id="config">
+      <h2>10. 設定與環境變數</h2>
+      <p>CodeGraph 預設零設定。只有當索引範圍或副檔名不符合預設時，才需在專案根目錄建立 <code>codegraph.json</code>。</p>
+      <h3>完整設定示例</h3>
+      <pre><button class="copy">複製</button>{
+  "exclude": [
+    "static/vendor-theme/",
+    "**/generated-sdk/**"
+  ],
+  "include": [
+    "Tools/",
+    "Local/typescript/"
+  ],
+  "includeIgnored": [
+    "services/",
+    "reference-repos/"
+  ],
+  "extensions": {
+    ".dota_lua": "lua",
+    ".tpl": "php",
+    ".h": "cpp"
+  },
+  "deprioritize": [
+    "examples/",
+    "fixtures/"
+  ]
+}</pre>
+      <table>
+        <thead><tr><th>欄位</th><th>用途</th><th>注意事項</th></tr></thead>
+        <tbody>
+          <tr><td><code>exclude</code></td><td>排除已被 Git 追蹤但不應索引的目錄</td><td>優先權最高；修改後重跑 <code>index</code></td></tr>
+          <tr><td><code>include</code></td><td>強制納入被 Git 忽略、但屬第一方原始碼的路徑</td><td>仍不能納入內建硬排除目錄</td></tr>
+          <tr><td><code>includeIgnored</code></td><td>納入 gitignored 目錄中的巢狀 Git repo</td><td>適合多獨立 clone 的 super-repo</td></tr>
+          <tr><td><code>extensions</code></td><td>自訂副檔名到既有語言 ID 的映射</td><td>不會新增新語法，只重用支援語言 parser</td></tr>
+          <tr><td><code>deprioritize</code></td><td>保留可搜尋性但降低周邊路徑排序</td><td>適合 example、fixture、benchmark</td></tr>
+        </tbody>
+      </table>
+      <h3>常用環境變數</h3>
+      <table>
+        <thead><tr><th>變數</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>CODEGRAPH_DIR=.codegraph-win</code></td><td>變更每專案索引目錄名稱；Windows 與 WSL 共用 checkout 時特別有用。</td></tr>
+          <tr><td><code>CODEGRAPH_MCP_TOOLS=explore,node,...</code></td><td>取代預設 MCP 工具 allowlist。</td></tr>
+          <tr><td><code>CODEGRAPH_NO_WATCH=1</code></td><td>停用檔案 watcher，改由手動 <code>sync</code>。</td></tr>
+          <tr><td><code>CODEGRAPH_TELEMETRY=0</code> / <code>DO_NOT_TRACK=1</code></td><td>停用匿名 telemetry；後者也停用版本檢查。</td></tr>
+          <tr><td><code>CODEGRAPH_NO_UPDATE_CHECK=1</code></td><td>只停用每日一次的版本檢查。</td></tr>
+          <tr><td><code>CODEGRAPH_DEBUG=1</code></td><td>開啟診斷輸出。</td></tr>
+          <tr><td><code>CODEGRAPH_PARSE_TIMEOUT_MS</code></td><td>調整單檔 parser timeout。</td></tr>
+          <tr><td><code>CODEGRAPH_RESOLVER_CACHE_SIZE</code></td><td>調整大型專案 resolution LRU cache。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ci">
+      <h2>11. CI 與 TypeScript SDK</h2>
+      <h3>只執行受影響測試</h3>
+      <pre><button class="copy">複製</button># Bash / CI
+AFFECTED=$(git diff --name-only HEAD | codegraph affected --stdin --quiet)
+if [ -n "$AFFECTED" ]; then
+  npx vitest run $AFFECTED
+fi</pre>
+      <pre><button class="copy">複製</button># PowerShell
+$affected = git diff --name-only HEAD | codegraph affected --stdin --quiet
+if ($affected) {
+  npx vitest run $affected
+}</pre>
+      <h3>SDK 範例</h3>
+      <pre><button class="copy">複製</button>import CodeGraph from '@colbymchenry/codegraph';
+
+const cg = await CodeGraph.init('D:\\work\\my-project');
+
+await cg.indexAll({
+  onProgress: (p) => console.log(`${p.phase}: ${p.current}/${p.total}`),
+});
+
+const results = cg.searchNodes('UserService');
+const callers = cg.getCallers(results[0].node.id);
+const context = await cg.buildContext('修正登入問題', {
+  maxNodes: 20,
+  includeCode: true,
+  format: 'markdown',
+});
+const impact = cg.getImpactRadius(results[0].node.id, 2);
+
+cg.watch();
+// ...應用程式結束前
+cg.unwatch();
+cg.close();</pre>
+      <p>公開 facade 是 <code>CodeGraph</code>；另輸出 <code>DatabaseConnection</code>、<code>QueryBuilder</code>、grammar loader 與 <code>FileLock</code> 等低階元件。嵌入 SDK 時應使用 npm 安裝，以取得匹配平台的套件與編譯產物。</p>
+    </section>
+
+    <section id="ops">
+      <h2>12. 維運、隱私與疑難排解</h2>
+      <table>
+        <thead><tr><th>症狀</th><th>處理方式</th></tr></thead>
+        <tbody>
+          <tr><td>顯示未初始化</td><td>在專案根目錄執行 <code>codegraph init</code>。</td></tr>
+          <tr><td>MCP 無法連線</td><td>確認 <code>codegraph status</code> 正常、MCP command 路徑正確，再執行 <code>codegraph install</code> 重寫設定並重啟 agent。</td></tr>
+          <tr><td>缺少新符號</td><td>等待 watcher debounce 數秒；必要時執行 <code>codegraph sync</code>，並檢查語言、排除規則與檔案大小。</td></tr>
+          <tr><td><code>database is locked</code></td><td>升級至新版；確認 journal mode 為 WAL。網路磁碟或 WSL <code>/mnt</code> 可能無法可靠使用 WAL，建議移至本機檔案系統。</td></tr>
+          <tr><td>索引遭 stale lock 阻擋</td><td>先確認沒有 indexing/MCP 程序運作，再執行 <code>codegraph unlock</code>。</td></tr>
+          <tr><td>Windows 與 WSL 共用專案</td><td>不要共用同一個 <code>.codegraph</code>；其中一側設定 <code>CODEGRAPH_DIR=.codegraph-win</code>。</td></tr>
+          <tr><td>大型專案索引過慢</td><td>確認 vendor/build/generated 目錄已排除；使用 <code>--verbose</code> 找出階段，必要時調整 parser timeout 或 resolver cache。</td></tr>
+        </tbody>
+      </table>
+      <h3>隱私與 telemetry</h3>
+      <p>程式碼、檔名、路徑、repo 名稱、符號、查詢內容不會傳出機器；索引留在每個專案的 <code>.codegraph/</code>。專案預設收集匿名、每日彙總的命令/工具使用次數、語言集合、粗略檔案數與耗時 bucket、OS/架構、版本及 agent 名稱。可永久關閉：</p>
+      <pre><button class="copy">複製</button>codegraph telemetry off
+codegraph telemetry status</pre>
+      <div class="callout"><strong>資安觀點：</strong>MCP 查詢會讀取本機索引與原始碼並回傳給目前使用的 AI agent；資料是否離開機器仍取決於該 agent/模型本身的資料處理方式。CodeGraph「本機化」指索引與分析服務，不代表上層 AI 對話一定離線。</div>
+    </section>
+
+    <section id="assessment">
+      <h2>13. 技術評估與導入建議</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>優點</h3>
+          <ul>
+            <li>本機 SQLite，部署門檻低且可離線建立索引。</li>
+            <li>語言、框架與跨語言 bridge 覆蓋廣。</li>
+            <li>CLI/MCP/SDK 三種介面一致。</li>
+            <li>大量測試涵蓋 concurrency、WAL、daemon、解析、框架與安全邊界。</li>
+            <li>對 AI 使用情境做了輸出預算、相關度、去重與 session 控制。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>限制與風險</h3>
+          <ul>
+            <li>靜態分析仍無法完美還原高度動態程式；heuristic edge 可能有誤判。</li>
+            <li>超大型、generated-heavy 或多 repo workspace 需調整排除與排序。</li>
+            <li>網路磁碟、Windows/WSL 跨界共享 SQLite 索引不可靠。</li>
+            <li>密集 explore 回應可能提高長 session 的常駐 context。</li>
+            <li>部分語言或模板只提供部分語意。</li>
+          </ul>
+        </div>
+      </div>
+      <h3>建議導入步驟</h3>
+      <ol>
+        <li>先選一個 1,000–10,000 檔、跨模組明顯的專案做試點。</li>
+        <li>執行 <code>init</code> 後，以 5–10 個真實架構問題比較原本搜尋方式與 <code>explore</code>。</li>
+        <li>檢查 <code>status</code>、缺漏語言、generated/vendor 噪音，建立最小化 <code>codegraph.json</code>。</li>
+        <li>讓 agent 優先用 <code>codegraph_explore</code>，但保留一般檔案工具作為低信心結果的驗證手段。</li>
+        <li>確認公司對 telemetry 與雲端 AI 的政策；必要時設定 <code>DO_NOT_TRACK=1</code>。</li>
+        <li>穩定後再把 <code>affected</code> 導入 CI，先採報告模式，再決定是否縮減測試集合。</li>
+      </ol>
+      <p><span class="verdict">整體判斷：值得在 AI-heavy 開發流程試點</span></p>
+      <p>其價值不只是「搜尋更快」，而是把 agent 的探索步驟從臨時、逐檔、不可重用的推導，改成可持續更新且可查詢的程式知識層。對小型單檔專案收益有限；對跨檔、跨語言或框架事件鏈明顯的系統，收益最大。</p>
+    </section>
+
+    <section id="sources">
+      <h2>14. 分析依據與版本資訊</h2>
+      <table>
+        <tbody>
+          <tr><th>Repository</th><td><a href="https://github.com/colbymchenry/codegraph">https://github.com/colbymchenry/codegraph</a></td></tr>
+          <tr><th>分析 commit</th><td><code>44e1812d3b1c88cf8193732608345a5cf6941e30</code></td></tr>
+          <tr><th>Commit 日期</th><td>2026-08-22 09:56:49 -0700</td></tr>
+          <tr><th>套件版本</th><td><code>1.5.0</code>（repo <code>package.json</code>）</td></tr>
+          <tr><th>主要文件</th><td><code>README.md</code>、<code>site/src/content/docs/</code>、<code>TELEMETRY.md</code></td></tr>
+          <tr><th>主要程式依據</th><td><code>src/index.ts</code>、<code>src/bin/codegraph.ts</code>、<code>src/extraction/</code>、<code>src/resolution/</code>、<code>src/mcp/</code>、<code>src/db/schema.sql</code>、<code>src/installer/targets/registry.ts</code></td></tr>
+        </tbody>
+      </table>
+      <p class="muted">本文件是依指定 commit 的靜態分析結果。上游專案更新後，命令、支援語言、agent 整合與設定可能變更，正式導入前應再對照官方 README 與 release notes。</p>
+    </section>
+
+    <footer>
+      產出日期：2026-08-25（Asia/Taipei） · 文件語系：繁體中文（zh-TW） · 單檔離線 HTML
+    </footer>
+  </main>
+</div>
+<script>
+  document.querySelectorAll('.copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = button.parentElement.innerText.replace(/^複製\s*/, '');
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = '已複製';
+        setTimeout(function () { button.textContent = '複製'; }, 1200);
+      });
+    });
+  });
+</script>
+</body>
+</html>

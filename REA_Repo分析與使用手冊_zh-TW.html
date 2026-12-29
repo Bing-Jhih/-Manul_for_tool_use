@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA 入門手冊</title>
+<style>
+:root{
+  --bg:#f7f7f4; --surface:#ffffff; --surface-2:#f0efe9; --text:#1f2328; --muted:#5b6370;
+  --border:#dedcd3; --accent:#3b5bdb; --accent-soft:#e7ecff; --ok:#2b8a3e; --ok-soft:#e6f4ea;
+  --warn:#b35c00; --warn-soft:#fff3e0; --danger:#c92a2a; --danger-soft:#fdecec;
+  --code-bg:#1e1f24; --code-text:#e6e6e6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161a; --surface:#1d1f24; --surface-2:#25272e; --text:#e6e6e6; --muted:#9aa1ac;
+    --border:#33363f; --accent:#8ea2ff; --accent-soft:#252c4a; --ok:#69db7c; --ok-soft:#1d3324;
+    --warn:#ffa94d; --warn-soft:#3a2a17; --danger:#ff8787; --danger-soft:#3b1f1f;
+    --code-bg:#0f1013; --code-text:#e6e6e6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161a; --surface:#1d1f24; --surface-2:#25272e; --text:#e6e6e6; --muted:#9aa1ac;
+  --border:#33363f; --accent:#8ea2ff; --accent-soft:#252c4a; --ok:#69db7c; --ok-soft:#1d3324;
+  --warn:#ffa94d; --warn-soft:#3a2a17; --danger:#ff8787; --danger-soft:#3b1f1f;
+  --code-bg:#0f1013; --code-text:#e6e6e6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px 28px 20px;border-right:1px solid var(--border)}
+nav.toc h2{font-size:14px;color:var(--muted);margin:0 0 10px;letter-spacing:.05em}
+nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:t}
+nav.toc li{margin:2px 0}
+nav.toc a{display:block;padding:5px 10px;border-radius:6px;text-decoration:none;color:var(--text);font-size:14px}
+nav.toc a:hover{background:var(--surface-2)}
+main{padding:32px 40px 80px;min-width:0}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 30px;margin-bottom:28px}
+header.hero h1{margin:0 0 6px;font-size:30px}
+header.hero p.sub{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:13px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 12px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 30px;margin-bottom:24px}
+section h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--accent-soft);padding-bottom:8px}
+h3{font-size:18px;margin-top:26px}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;border-left:4px solid}
+.callout.tip{background:var(--ok-soft);border-color:var(--ok)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.danger{background:var(--danger-soft);border-color:var(--danger)}
+.callout.info{background:var(--accent-soft);border-color:var(--accent)}
+.callout strong:first-child{display:block;margin-bottom:2px}
+pre{position:relative;background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55}
+code{font-family:"Cascadia Code",Consolas,"SFMono-Regular",monospace}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;font-size:.9em}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#ddd;border:1px solid #ffffff33;border-radius:6px;padding:2px 8px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.card{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;font-size:14.5px;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 48px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:700}
+details{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+svg text{font-family:inherit}
+.diagram{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;overflow-x:auto}
+.theme-btn{float:right;font-size:13px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer}
+.small{font-size:13.5px;color:var(--muted)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:16px}
+  main{padding:16px}
+  section,header.hero{padding:18px 16px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <h2>目錄</h2>
+  <ol>
+    <li><a href="#s1">1. 一句話認識 REA</a></li>
+    <li><a href="#s2">2. 先懂幾個名詞</a></li>
+    <li><a href="#s3">3. REA 怎麼運作</a></li>
+    <li><a href="#s4">4. 可以分析什麼</a></li>
+    <li><a href="#s5">5. 安裝前準備</a></li>
+    <li><a href="#s6">6. 安裝與設定（手把手）</a></li>
+    <li><a href="#s7">7. 用法一：透過 AI 代理</a></li>
+    <li><a href="#s8">8. 用法二：直接用終端機</a></li>
+    <li><a href="#s9">9. 原生程式分析引擎</a></li>
+    <li><a href="#s10">10. 常用指令速查表</a></li>
+    <li><a href="#s11">11. 更新、檢查與移除</a></li>
+    <li><a href="#s12">12. 疑難排解</a></li>
+    <li><a href="#s13">13. 原始碼結構導覽</a></li>
+    <li><a href="#s14">14. 法律與安全須知</a></li>
+    <li><a href="#s15">15. 學習路線建議</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">切換深／淺色</button>
+  <h1>REA（Reverse Engineer Anything）入門手冊</h1>
+  <p class="sub">GitHub 專案 <a href="https://github.com/morluto/rea">morluto/rea</a> 的分析報告與操作手冊。寫給第一次接觸逆向工程、MCP 或 AI 代理的讀者。</p>
+  <div class="meta">
+    <span class="chip">npm 套件：rea-agents</span>
+    <span class="chip">分析版本：6.4.0（main 分支 ffeb2d4）</span>
+    <span class="chip">語言：TypeScript（Node.js）</span>
+    <span class="chip">授權：MIT</span>
+    <span class="chip">撰寫日期：2026-10-14</span>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+<h2>1. 一句話認識 REA</h2>
+<p><strong>REA 是一個讓 AI 助手（例如 Claude Code、Cursor、Codex）能「拆開」已編譯好的軟體、看懂它怎麼運作的工具箱。</strong></p>
+<p>平常我們看程式，是看「原始碼」。但你從網路下載的 App、遊戲、桌面軟體，通常只給你編譯後的成品（例如 <code>.exe</code>、<code>.dll</code>、<code>.apk</code>），看不到原始碼。<strong>逆向工程（Reverse Engineering）</strong>就是從成品反推它的運作方式。</p>
+<p>REA 把很多專業逆向工具（Ghidra、Hopper、IDA、JADX、瀏覽器開發工具……）整合成<strong>同一個入口</strong>，並透過 <strong>MCP</strong> 協定交給 AI 代理使用。你只要用自然語言提問，例如：</p>
+<pre><code>弄清 Notes 應用程式的搜尋功能如何運作，展示證據，並為我的專案實作類似功能。</code></pre>
+<p>AI 代理就會自動呼叫 REA 的工具去檢查目標程式，回報結論與「證據（Evidence）」，必要時再幫你寫出類似功能的程式碼。</p>
+
+<div class="grid">
+  <div class="card"><h4>🎯 給誰用</h4><p>想理解某個軟體功能如何實作的開發者、資安研究員、CTF 玩家、軟體保存者。</p></div>
+  <div class="card"><h4>🏠 在哪裡跑</h4><p>完全在你自己的電腦上執行分析，不會上傳你的目標檔案到 REA 伺服器。</p></div>
+  <div class="card"><h4>🧩 兩種用法</h4><p>① 讓 AI 代理透過 MCP 呼叫；② 自己在終端機輸入 <code>rea</code> 指令。兩者用同一套流程。</p></div>
+  <div class="card"><h4>📜 重視證據</h4><p>每個結論都附上支撐它的證據與「未知項」，避免 AI 憑空亂猜。</p></div>
+</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+<h2>2. 先懂幾個名詞</h2>
+<div class="tbl"><table>
+<tr><th style="width:22%">名詞</th><th>白話解釋</th></tr>
+<tr><td>逆向工程</td><td>沒有原始碼，從編譯好的程式反推出它的邏輯。就像拆開一台收音機看電路怎麼接。</td></tr>
+<tr><td>二進位檔（Binary）</td><td>電腦直接執行的檔案，例如 Windows 的 <code>.exe</code>／<code>.dll</code>、Linux 的 ELF、macOS 的 Mach-O。人類很難直接閱讀。</td></tr>
+<tr><td>反組譯／組合語言</td><td>把機器碼轉成 CPU 指令（如 <code>mov</code>、<code>call</code>），是最底層、最精確但最難讀的形式。</td></tr>
+<tr><td>反編譯／偽程式碼（Pseudocode）</td><td>再進一步把組合語言「猜」回接近 C 語言的樣子，比較好讀，但不一定 100% 準確。</td></tr>
+<tr><td>MCP（Model Context Protocol）</td><td>AI 代理與外部工具溝通的標準協定。想像成 AI 的「USB 插槽」，REA 就是插上去的一個「工具包」。</td></tr>
+<tr><td>AI 代理（Agent）</td><td>會自己決定要呼叫哪些工具、一步步完成任務的 AI，例如 Claude Code、Cursor、Codex、Gemini CLI。</td></tr>
+<tr><td>Skill（技能說明）</td><td>一份寫給 AI 看的「工作指引」，告訴它什麼時候、怎麼使用 REA。REA 安裝時會一併放進 AI 代理的 skill 目錄。</td></tr>
+<tr><td>Provider（分析引擎）</td><td>真正做深度分析的外部軟體：<strong>Hopper</strong>（商用，有免費試用）、<strong>Ghidra</strong>（NSA 開源免費）、<strong>IDA</strong>（商用）。</td></tr>
+<tr><td>Evidence（證據）</td><td>REA 每次分析回傳的結構化 JSON 紀錄，包含結論來源、限制與未知項，可存檔、比較、匯出。</td></tr>
+<tr><td>Electron / ASAR</td><td>Electron 是用網頁技術做桌面軟體的框架（VS Code、Notion、Obsidian 都是）。ASAR 是它把 JavaScript 打包起來的壓縮檔格式。</td></tr>
+<tr><td>CDP</td><td>Chrome DevTools Protocol，Chrome 開發者工具背後的協定。REA 用它被動觀察網頁。</td></tr>
+</table></div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+<h2>3. REA 怎麼運作</h2>
+<p>整體流程可以想成「你 → AI 代理 → REA → 分析工具 → 證據 → AI 代理 → 你」：</p>
+<div class="diagram">
+<svg viewBox="0 0 900 300" width="100%" role="img" aria-label="REA 運作流程圖">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" fill="var(--text)">
+    <rect x="10" y="110" width="130" height="70" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="75" y="140" text-anchor="middle" font-weight="700">👤 你</text>
+    <text x="75" y="162" text-anchor="middle" font-size="12" fill="var(--muted)">用中文提問</text>
+
+    <rect x="190" y="110" width="160" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="270" y="140" text-anchor="middle" font-weight="700">🤖 AI 代理</text>
+    <text x="270" y="162" text-anchor="middle" font-size="12" fill="var(--muted)">Claude Code / Cursor…</text>
+
+    <rect x="400" y="100" width="170" height="90" rx="10" fill="var(--ok-soft)" stroke="var(--ok)"/>
+    <text x="485" y="132" text-anchor="middle" font-weight="700">🧰 REA</text>
+    <text x="485" y="154" text-anchor="middle" font-size="12" fill="var(--muted)">MCP 伺服器 / CLI</text>
+    <text x="485" y="173" text-anchor="middle" font-size="12" fill="var(--muted)">統一介面＋證據紀錄</text>
+
+    <rect x="630" y="20" width="250" height="56" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="755" y="44" text-anchor="middle" font-weight="700">原生引擎</text>
+    <text x="755" y="64" text-anchor="middle" font-size="12" fill="var(--muted)">Hopper / Ghidra / IDA</text>
+    <rect x="630" y="118" width="250" height="56" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="755" y="142" text-anchor="middle" font-weight="700">內建靜態分析</text>
+    <text x="755" y="162" text-anchor="middle" font-size="12" fill="var(--muted)">JS/Electron、.NET、Go、WASM…</text>
+    <rect x="630" y="216" width="250" height="56" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="755" y="240" text-anchor="middle" font-weight="700">執行階段觀察</text>
+    <text x="755" y="260" text-anchor="middle" font-size="12" fill="var(--muted)">瀏覽器 CDP、Frida、adb…</text>
+  </g>
+  <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar)">
+    <path d="M140 135 H186"/>
+    <path d="M350 135 H396"/>
+    <path d="M570 130 L626 52"/>
+    <path d="M570 145 H626"/>
+    <path d="M570 160 L626 240"/>
+  </g>
+  <g stroke="var(--ok)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ar)">
+    <path d="M400 175 C 370 230, 300 230, 280 184"/>
+    <path d="M190 165 C 170 220, 100 220, 80 184"/>
+  </g>
+  <g font-size="12" fill="var(--ok)">
+    <text x="300" y="246">證據＋未知項</text>
+    <text x="70" y="236">解釋／實作程式碼</text>
+  </g>
+</svg>
+</div>
+<ol>
+  <li><strong>你</strong>用自然語言描述想了解的功能與目標程式路徑。</li>
+  <li><strong>AI 代理</strong>依照 REA 的 skill 指引，決定要呼叫哪些 REA 工具。</li>
+  <li><strong>REA</strong> 根據目標類型，選擇合適的分析方式（外部引擎、內建解析器或執行階段觀察）。</li>
+  <li>分析結果以 <strong>Evidence</strong> 形式回傳，區分「觀察到的事實」「推論」與「未知」。</li>
+  <li><strong>AI 代理</strong>根據證據追問、解釋，或幫你寫出並測試類似實作。</li>
+</ol>
+<div class="callout info"><strong>重點觀念</strong>REA 本身<em>不是</em> AI，它是給 AI 用的「工具箱＋證據帳本」。真正的推理由你選的 AI 代理完成。</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+<h2>4. 可以分析什麼</h2>
+<p>REA 支援的目標非常多。初學者可以先從<strong>不需要額外安裝任何引擎</strong>的項目開始（標示 ✅）。</p>
+<div class="tbl"><table>
+<tr><th>目標類型</th><th>REA 會回傳</th><th>額外需求</th></tr>
+<tr><td>✅ JavaScript / Electron 應用</td><td>模組、匯入關係、source map、路由、IPC、原生擴充關係</td><td>只要 Node.js</td></tr>
+<tr><td>✅ .NET 程式集（.dll/.exe）</td><td>中繼資料、CIL 指令、原生相依</td><td>無（靜態讀取，不會執行）</td></tr>
+<tr><td>✅ Go 二進位檔</td><td>編譯器版本、模組、建置設定</td><td>無，不需安裝 Go</td></tr>
+<tr><td>✅ Rust 二進位檔</td><td>內嵌的 cargo-auditable 相依清單</td><td>無</td></tr>
+<tr><td>✅ SQLite 資料庫</td><td>資料表結構、抽樣資料列</td><td>無</td></tr>
+<tr><td>✅ Flutter 應用</td><td>Dart 快照雜湊、引擎版本</td><td>無</td></tr>
+<tr><td>原生二進位檔（C/C++ 等）</td><td>偽程式碼、組合語言、字串、符號、呼叫與交叉引用</td><td>Hopper、Ghidra 或 IDA 擇一</td></tr>
+<tr><td>網站</td><td>頁面結構、腳本、網路紀錄、螢幕截圖</td><td>Chrome 系瀏覽器</td></tr>
+<tr><td>HAR / 網路擷取</td><td>請求、回應、酬載與來源位置</td><td>HAR 檔；mitmproxy 需 Linux</td></tr>
+<tr><td>封包擷取（pcap）</td><td>端點、DNS、TLS SNI、HTTP 請求</td><td>tshark、capinfos</td></tr>
+<tr><td>Android APK</td><td>Manifest、類別、反編譯方法</td><td>JADX ＋ 完整 JDK</td></tr>
+<tr><td>Android 裝置</td><td>套件、程序、日誌、螢幕截圖、檔案傳輸</td><td>adb</td></tr>
+<tr><td>WASM</td><td>驗證、區段、匯入／匯出、WAT</td><td>WABT 1.0.42</td></tr>
+<tr><td>EVM 位元組碼（智慧合約）</td><td>函式選擇器、推斷參數</td><td>Linux x64</td></tr>
+<tr><td>韌體</td><td>區域、解包結果</td><td>Linux ＋ Binwalk / Unblob</td></tr>
+<tr><td>Linux 崩潰（core dump）</td><td>暫存器、訊號、記憶體對映</td><td>Linux x64 ＋ pwntools</td></tr>
+<tr><td>程序行為</td><td>終端輸出、互動、檔案系統變化</td><td>Linux / macOS</td></tr>
+</table></div>
+<div class="callout warn"><strong>Windows 使用者特別注意</strong>許多進階功能（韌體、pwntools、mitmproxy、程序擷取）只支援 Linux/macOS。Windows 上的 Ghidra 支援標示為<strong>實驗性（P0）</strong>，只能唯讀分析 x86 / x86-64 PE 檔案（<code>.exe</code>、<code>.dll</code>）。JavaScript/Electron、.NET、Go、Rust 等靜態分析在 Windows 上可正常使用。</div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+<h2>5. 安裝前準備</h2>
+<h3>必要條件</h3>
+<div class="tbl"><table>
+<tr><th>項目</th><th>要求</th><th>如何確認</th></tr>
+<tr><td>Node.js</td><td><strong>22.x（≥22.19）</strong>、<strong>24.x（≥24.11）</strong> 或 <strong>26+</strong><br><span class="small">⚠️ 23、25 與預覽版不支援</span></td><td><code>node -v</code></td></tr>
+<tr><td>npm</td><td>隨 Node.js 一起安裝</td><td><code>npm -v</code></td></tr>
+<tr><td>一個 AI 代理</td><td>任何支援本機 MCP 的代理（見下表）</td><td>—</td></tr>
+</table></div>
+
+<h3>支援的 AI 代理（安裝程式可自動設定）</h3>
+<div class="tbl"><table>
+<tr><th>代理</th><th><code>--client</code> 參數</th><th>代理</th><th><code>--client</code> 參數</th></tr>
+<tr><td>Claude Code</td><td><code>claude_code</code></td><td>Claude Desktop</td><td><code>claude_desktop</code></td></tr>
+<tr><td>Codex</td><td><code>codex</code></td><td>Cursor</td><td><code>cursor</code></td></tr>
+<tr><td>Gemini CLI</td><td><code>gemini_cli</code></td><td>VS Code</td><td><code>vscode</code></td></tr>
+<tr><td>Windsurf</td><td><code>windsurf</code></td><td>GitHub Copilot CLI</td><td><code>copilot_cli</code></td></tr>
+<tr><td>OpenCode</td><td><code>opencode</code></td><td>Qwen Code</td><td><code>qwen_code</code></td></tr>
+<tr><td>Trae</td><td><code>trae</code></td><td>其他</td><td>Devin、Antigravity、Grok Build、Kimi、Qoder… 共 24 種</td></tr>
+</table></div>
+
+<h3>選配：原生分析引擎</h3>
+<p>只有要分析 C/C++ 編譯出的原生程式時才需要，詳見 <a href="#s9">第 9 節</a>。分析 JavaScript / .NET 完全不需要。</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+<h2>6. 安裝與設定（手把手）</h2>
+<ol class="steps">
+<li>
+  <h3 style="margin-top:0">確認 Node.js 版本</h3>
+  <p>打開 PowerShell（或終端機）：</p>
+<pre><code>node -v
+npm -v</code></pre>
+  <p>若顯示 <code>v22.19.0</code> 以上（或 v24.11+）就可以繼續；否則請到 <a href="https://nodejs.org/">nodejs.org</a> 安裝 LTS 版本。</p>
+</li>
+<li>
+  <h3 style="margin-top:0">（若使用 Claude Desktop）先完全關閉它</h3>
+  <p>執行中的 Claude Desktop 可能會覆寫剛寫入的設定，請從系統匣完全結束。</p>
+</li>
+<li>
+  <h3 style="margin-top:0">執行互動式安裝</h3>
+<pre><code>npx rea-agents@latest setup</code></pre>
+  <p>過程中會依序詢問：</p>
+  <ul>
+    <li><strong>npm 要下載套件嗎？</strong> → 輸入 <code>y</code>（這是 npm 的確認，與 REA 的設定確認是分開的）。</li>
+    <li><strong>要設定哪些 AI 代理？</strong> → 用空白鍵勾選，例如 Claude Code。已存在的 REA 註冊預設勾選；新偵測到的不會自動勾選。</li>
+    <li><strong>是否安裝 Hopper？</strong> → 這是獨立選項，不需要可以拒絕。</li>
+    <li><strong>檢視變更計畫</strong> → REA 會列出要修改的設定檔路徑、skill 安裝位置、備份位置。確認後才會寫入。</li>
+  </ul>
+  <div class="callout tip"><strong>安全設計</strong>REA 會先備份原本的設定檔（<code>.rea.backup</code>），保留你其他的 MCP 伺服器設定與註解，並以原子方式寫入。任何步驟按 <code>Ctrl+C</code> 或回答 No 都不會做任何變更。</div>
+</li>
+<li>
+  <h3 style="margin-top:0">重新啟動 AI 代理</h3>
+  <p>完成訊息會列出需要重新啟動的代理。重開後，代理就能看到 REA 的工具。</p>
+</li>
+<li>
+  <h3 style="margin-top:0">驗證是否成功</h3>
+  <p>以 Claude Code 為例：</p>
+<pre><code>npx -y rea-agents@latest doctor --client claude_code --json</code></pre>
+  <p>或在 Claude Code 中輸入 <code>/mcp</code>，確認清單裡出現 <code>rea</code>。</p>
+</li>
+</ol>
+
+<details>
+<summary>進階：只想預覽、不實際寫入（dry run）</summary>
+<pre><code>npx rea-agents@latest setup --client claude_code --dry-run</code></pre>
+<p>會輸出計畫但不做任何變更，結束碼為 0。</p>
+</details>
+
+<details>
+<summary>進階：手動註冊 MCP（適用於安裝程式不支援的代理）</summary>
+<p>在代理的 MCP 設定檔中加入（版本號請固定為確切版本）：</p>
+<pre><code>{
+  "mcpServers": {
+    "rea": {
+      "command": "npx",
+      "args": ["-y", "rea-agents@6.4.0", "mcp"]
+    }
+  }
+}</code></pre>
+<p class="small">Windows 上 setup 會自動用 <code>cmd.exe /d /c</code> 包裝指令，手動設定若啟動失敗可參考此作法。</p>
+</details>
+
+<details>
+<summary>進階：全域安裝 <code>rea</code> 指令</summary>
+<pre><code>npm install --global rea-agents
+rea --help</code></pre>
+<p class="small">注意：不加 <code>--global</code> 的 <code>npm install rea-agents</code> 只會裝在目前專案的 <code>node_modules/.bin</code>，不會出現在 PATH。</p>
+</details>
+
+<details>
+<summary>進階：只讓 REA 在特定 Claude Code 設定檔中出現</summary>
+<p>setup 預設對整個 Claude Code 註冊（寫入 <code>~/.claude.json</code>），所有專案都看得到。若只想在特定情境使用，可建立獨立的設定目錄：</p>
+<pre><code>CLAUDE_CONFIG_DIR=~/.claude-rea npx rea-agents setup --client claude_code
+CLAUDE_CONFIG_DIR=~/.claude-rea claude</code></pre>
+<p class="small">以上為 bash 語法；PowerShell 請改用 <code>$env:CLAUDE_CONFIG_DIR="$HOME\.claude-rea"</code> 後再執行指令。</p>
+</details>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+<h2>7. 用法一：透過 AI 代理（推薦）</h2>
+<p>設定完成並重啟代理後，直接用自然語言下指令即可。提問時建議包含三件事：<strong>目標檔案的完整路徑</strong>、<strong>想了解的功能</strong>、<strong>希望的產出</strong>。</p>
+
+<h3>範例提問</h3>
+<div class="grid">
+  <div class="card"><h4>理解 Electron 桌面軟體</h4><p>「分析 <code>D:/apps/MyApp/resources/app.asar</code>，找出剪貼簿功能從畫面到主程序的完整呼叫路徑，並附上證據。」</p></div>
+  <div class="card"><h4>理解 .NET 程式</h4><p>「檢查 <code>D:/tools/Parser.dll</code> 的型別與方法，說明 <code>Example.Parser</code> 如何解析輸入。」</p></div>
+  <div class="card"><h4>原生程式</h4><p>「用 Ghidra 開啟 <code>D:/bin/game.exe</code>，找出計算分數的函式並轉成可讀的 C 程式碼。」</p></div>
+  <div class="card"><h4>版本比較</h4><p>「比較 v1 與 v2 兩個版本的應用程式，列出新增的功能模組。」</p></div>
+</div>
+
+<h3>內建的引導式工作流程（MCP Prompts）</h3>
+<p>REA 提供 6 個預先設計好的調查流程，部分代理可直接從選單選擇：</p>
+<div class="tbl"><table>
+<tr><th>Prompt 名稱</th><th>用途</th></tr>
+<tr><td><code>investigate_feature</code></td><td>從線索追蹤某個功能，找到相關函式證據</td></tr>
+<tr><td><code>compare_application_versions</code></td><td>比較兩個版本的應用程式</td></tr>
+<tr><td><code>verify_reconstruction</code></td><td>驗證你重寫的程式是否與原版行為一致</td></tr>
+<tr><td><code>trace_crash</code></td><td>從崩潰症狀反推程式路徑</td></tr>
+<tr><td><code>audit_residual_unknowns</code></td><td>檢查分析中還有哪些未解的未知項</td></tr>
+<tr><td><code>prepare_bounded_process_capture</code></td><td>在實際執行程式前，先設計受控的觀察實驗</td></tr>
+</table></div>
+
+<div class="callout tip"><strong>小技巧</strong>REA 的 skill 明確寫著：如果你有完整原始碼，就不要用 REA，直接讀原始碼即可。REA 是給「只有成品」的情況用的。</div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+<h2>8. 用法二：直接用終端機（CLI）</h2>
+<p>不透過 AI 代理也能用。每次 CLI 呼叫是獨立的程序，結果請存檔以便後續使用。</p>
+
+<h3>範例 A：分析 Electron / JavaScript 應用（最適合入門）</h3>
+<p>不需要任何分析引擎。目標可以是解開後的應用程式目錄，或是 <code>.asar</code> 檔：</p>
+<pre><code>npx -y rea-agents@latest analyze-javascript-application "D:/apps/example" --json &gt; app-evidence.json</code></pre>
+<p>真實應用的證據檔可能高達數百 MB（例如 Obsidian 約 334 MB），可以只取摘要（約 10 KB）：</p>
+<pre><code>jq -c '{source: {kind: "inline", evidence: .}, view: {kind: "summary"}}' app-evidence.json &gt; app-view.json
+rea inspect-analysis-view app-view.json</code></pre>
+<p class="small">需要先安裝 <a href="https://jqlang.github.io/jq/">jq</a>。要看模組分頁，把 view 換成 <code>{"kind":"page","collection":"modules","offset":0,"limit":32}</code>。</p>
+
+<h3>範例 B：分析 .NET 組件</h3>
+<pre><code>rea inspect-managed-artifact "D:/path/Assembly.dll" --json
+rea inspect-managed-members  "D:/path/Assembly.dll" --json
+rea inspect-managed-members  "D:/path/Assembly.dll" --type Example.Parser --json</code></pre>
+<p class="small">只讀取中繼資料，不會載入或執行該組件。</p>
+
+<h3>範例 C：Go / Rust / SQLite</h3>
+<pre><code>rea inspect-go-binary   "D:/path/program.exe" --json
+rea inspect-rust-binary "D:/path/program.exe" --json
+rea inspect-sqlite-database "D:/path/data.db" --table users --row-limit 20 --json</code></pre>
+
+<h3>範例 D：原生程式（需先設定 Ghidra/Hopper/IDA）</h3>
+<pre><code>rea analyze    "D:/path/program.exe" --provider ghidra --json   # 總覽
+rea search     "D:/path/program.exe" "search" --provider ghidra --json   # 搜尋字串／符號
+rea function   "D:/path/program.exe" main --provider ghidra --json       # 函式檔案
+rea decompile  "D:/path/program.exe" 0x1000 --provider ghidra --json     # 反編譯成偽程式碼
+rea xrefs      "D:/path/program.exe" 0x1000 --provider ghidra --json     # 誰呼叫了這裡
+rea trace      "D:/path/program.exe" "search" --provider ghidra --json   # 追蹤功能路徑</code></pre>
+
+<div class="callout info"><strong>路徑小提醒</strong>請使用<strong>絕對路徑</strong>。在 Windows 上建議使用正斜線並加引號，例如 <code>"D:/apps/example"</code>。</div>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+<h2>9. 原生程式分析引擎（Provider）</h2>
+<div class="tbl"><table>
+<tr><th>引擎</th><th>費用</th><th>支援平台</th><th>特點</th></tr>
+<tr><td><strong>Ghidra</strong></td><td>免費開源</td><td>Linux、macOS、Windows（實驗性）</td><td>需版本 12.1.x ＋ JDK 21 以上。提供 26 項唯讀分析操作。</td></tr>
+<tr><td><strong>Hopper</strong></td><td>商用，有免費 Demo</td><td>macOS 12+、Ubuntu 24.04+、Fedora 41+、Arch</td><td>setup 可自動下載官方安裝檔並驗證雜湊。Windows 不支援。</td></tr>
+<tr><td><strong>IDA</strong></td><td>商用</td><td>依 IDA 本身</td><td>透過外部 ida-pro-mcp 連接，需自行合法取得授權。</td></tr>
+</table></div>
+
+<h3>Windows 上設定 Ghidra（實驗性）</h3>
+<ol>
+  <li>從 <a href="https://github.com/NationalSecurityAgency/ghidra/releases">Ghidra 官方發布頁</a>下載 12.1.x 並解壓縮（例如 <code>C:\tools\ghidra_12.1.4_PUBLIC</code>）。</li>
+  <li>安裝 64 位元完整 JDK 21（例如 Eclipse Temurin）。</li>
+  <li>在 PowerShell 設定環境變數並檢查：</li>
+</ol>
+<pre><code>$env:GHIDRA_INSTALL_DIR = "C:\tools\ghidra_12.1.4_PUBLIC"
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+rea doctor --provider ghidra --json
+rea setup</code></pre>
+<p class="small">Windows 支援範圍：Windows 10+ x64、目標與暫存目錄需在本機 NTFS 磁碟、只能分析 x86/x86-64 PE 原生檔案，且為唯讀（不能改名或加註解）。</p>
+
+<h3>多個引擎時如何選擇</h3>
+<pre><code>rea providers --json        # 列出可用引擎
+rea capabilities --json     # 列出各引擎支援的操作
+rea analyze "D:/path/app.exe" --provider ghidra   # 明確指定</code></pre>
+<p>也可設定環境變數 <code>REA_ANALYSIS_PROVIDER=ghidra</code> 作為預設；<code>--provider</code> 參數優先。若有多個可用引擎而未指定，會回報 <code>ambiguous</code> 錯誤要你選擇。</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+<h2>10. 常用指令速查表</h2>
+<div class="tbl"><table>
+<tr><th>想做的事</th><th>指令</th></tr>
+<tr><td>首次設定 AI 代理</td><td><code>npx rea-agents@latest setup</code></td></tr>
+<tr><td>預覽設定變更</td><td><code>rea setup --client claude_code --dry-run</code></td></tr>
+<tr><td>健康檢查（唯讀）</td><td><code>rea doctor --json</code></td></tr>
+<tr><td>只檢查某個代理</td><td><code>rea doctor --client claude_code --json</code></td></tr>
+<tr><td>只檢查某個引擎</td><td><code>rea doctor --provider ghidra --json</code></td></tr>
+<tr><td>檢查 skill 是否正確安裝</td><td><code>rea doctor --skill --json</code></td></tr>
+<tr><td>查看說明</td><td><code>rea --help</code>、<code>rea &lt;指令&gt; --help</code></td></tr>
+<tr><td>分析 JS/Electron</td><td><code>rea analyze-javascript-application PATH --json</code></td></tr>
+<tr><td>分析 .NET</td><td><code>rea inspect-managed-artifact PATH --json</code></td></tr>
+<tr><td>原生程式總覽</td><td><code>rea analyze PATH --provider ghidra --json</code></td></tr>
+<tr><td>反編譯</td><td><code>rea decompile PATH 位址 --provider ghidra --json</code></td></tr>
+<tr><td>列出瀏覽器分頁目標</td><td><code>rea list-browser-targets</code></td></tr>
+<tr><td>網頁截圖</td><td><code>rea capture-web-screenshot</code></td></tr>
+<tr><td>更新（全域安裝者）</td><td><code>rea update</code></td></tr>
+<tr><td>移除註冊與 skill</td><td><code>rea uninstall</code></td></tr>
+<tr><td>連同快取一起移除</td><td><code>rea uninstall --purge-data</code></td></tr>
+</table></div>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+<h2>11. 更新、檢查與移除</h2>
+<p>REA 更新很頻繁（目前已到 6.4.0），新版常修正錯誤。<strong>遇到問題第一步永遠是先更新。</strong></p>
+<div class="tbl"><table>
+<tr><th>你的安裝方式</th><th>更新方法</th></tr>
+<tr><td><code>npm install --global</code></td><td><code>rea update</code>，接著執行它輸出的 setup 指令更新代理註冊</td></tr>
+<tr><td>只用 <code>npx</code></td><td><code>npx rea-agents@latest setup</code></td></tr>
+<tr><td>Bun（需 1.2.17+）</td><td><code>rea update</code> 或 <code>bunx rea-agents@latest setup</code></td></tr>
+</table></div>
+<p>更新後記得<strong>重新啟動 AI 代理</strong>。</p>
+<h3>移除會刪掉什麼？</h3>
+<ul>
+  <li><code>rea uninstall</code>：只移除 REA 自己寫入的代理註冊與 skill 檔案。</li>
+  <li><code>--purge-data</code>：額外刪除 <code>~/.rea</code> 下的快取與狀態。</li>
+  <li><strong>不會</strong>刪除：Hopper、Node.js、你的 Evidence 檔、擷取檔、其他 MCP 伺服器與其他 skill。</li>
+</ul>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+<h2>12. 疑難排解</h2>
+<details open>
+<summary>AI 代理看不到 REA 的工具</summary>
+<ol>
+  <li>確認有<strong>重新啟動</strong>代理。</li>
+  <li>執行 <code>npx -y rea-agents@latest doctor --client claude_code --json</code>（換成你的代理 ID）。</li>
+  <li>若註冊遺失或過期 → 重跑 <code>setup --client 你的代理</code>。</li>
+  <li>若註冊正確但仍看不到 → 查看代理本身的 MCP 啟動錯誤（例如 Claude Code 的 <code>/mcp</code>），不要一直重跑 setup。</li>
+</ol>
+</details>
+<details>
+<summary>出現「REA's compiled runtime is missing」</summary>
+<p>代表套件不完整。若是 npm 安裝，請重新安裝 <code>rea-agents</code>；若是從原始碼執行，在專案目錄跑 <code>npm ci &amp;&amp; npm run build:cached</code>。</p>
+</details>
+<details>
+<summary>回報 <code>ambiguous</code> 或 <code>provider_unavailable</code></summary>
+<ul>
+  <li><code>ambiguous</code>：有多個引擎可用，請從 <code>details.candidate_ids</code> 中挑一個，用 <code>--provider</code> 指定。</li>
+  <li><code>provider_unavailable</code>：所選引擎未就緒，依照 <code>remediation.action</code> 修正，並執行 <code>rea doctor --provider 引擎 --json</code>。</li>
+</ul>
+</details>
+<details>
+<summary>Ghidra 檢查失敗</summary>
+<ul>
+  <li>確認版本為 12.1.x，且 <code>GHIDRA_INSTALL_DIR</code> 為絕對路徑。</li>
+  <li>JDK 必須是 64 位元<strong>完整 JDK</strong>（不是 JRE），版本 21 以上，且架構與主機相符（Apple Silicon 不能用 Rosetta 跑 x86 JDK）。</li>
+  <li>確認 Ghidra 內有對應平台的原生反編譯器（<code>Ghidra/Features/Decompiler/os/&lt;平台&gt;/</code>）。</li>
+</ul>
+</details>
+<details>
+<summary>Node.js 版本不符</summary>
+<p>REA 不支援 Node 23、25 與預覽版。請改裝 22 LTS（≥22.19）或 24 LTS（≥24.11）。REA 不會自動幫你升級 Node.js。</p>
+</details>
+<details>
+<summary>證據檔太大，AI 讀不完</summary>
+<p>將結果存成檔案，再用 <code>inspect-analysis-view</code> 取摘要或分頁（見 <a href="#s8">第 8 節範例 A</a>）。</p>
+</details>
+<details>
+<summary>仍然無法解決</summary>
+<p>到 <a href="https://github.com/morluto/rea/issues">GitHub Issues</a> 回報，附上：REA 版本、目標類型、重現步驟、錯誤輸出。也可加入官方 <a href="https://discord.gg/GkcryMnJDM">Discord</a>。</p>
+</details>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+<h2>13. 原始碼結構導覽（給想深入的人）</h2>
+<p>這個 repo 相當龐大：約 3,700 個檔案、<code>src/</code> 下 42 個模組，測試檔超過 1,200 個（<code>tests/</code> 約 800 個、<code>src/</code> 內約 450 個），並有 30 多條 GitHub Actions CI 流程，搭配真實 Ghidra／Hopper／瀏覽器做整合測試。</p>
+
+<h3>分層架構</h3>
+<div class="diagram">
+<svg viewBox="0 0 860 420" width="100%" role="img" aria-label="REA 分層架構圖">
+  <g font-size="13" fill="var(--text)">
+    <rect x="10" y="10" width="840" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="24" y="34" font-weight="700">入口層</text>
+    <text x="24" y="54" font-size="12" fill="var(--muted)">scripts/rea.mjs（分派器）→ src/cli.ts（一次性 CLI） ／ src/main.ts（MCP stdio 伺服器）</text>
+
+    <rect x="10" y="80" width="840" height="58" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="24" y="104" font-weight="700">轉接層 Adapters</text>
+    <text x="24" y="124" font-size="12" fill="var(--muted)">src/server/（MCP 工具註冊）、src/cli/（各類指令）、src/composition/（組裝 provider 與 session）</text>
+
+    <rect x="10" y="150" width="840" height="58" rx="10" fill="var(--ok-soft)" stroke="var(--ok)"/>
+    <text x="24" y="174" font-weight="700">應用層 Application（CLI 與 MCP 共用）</text>
+    <text x="24" y="194" font-size="12" fill="var(--muted)">src/application/：分析流程、BinarySession、Provider 選擇、Investigation 證據帳本</text>
+
+    <rect x="10" y="220" width="840" height="78" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+    <text x="24" y="244" font-weight="700">Provider 層（各種分析能力）</text>
+    <text x="24" y="264" font-size="12" fill="var(--muted)">ghidra / hopper / ida / dotnet / javascript / browser / android / wasm / evm / go / firmware / pcap /</text>
+    <text x="24" y="282" font-size="12" fill="var(--muted)">frida / gdb / rizin / objdump / sqlite …（＋ bridge/ 內跑在 Ghidra、Hopper 裡的 Java/Python 橋接腳本）</text>
+
+    <rect x="10" y="310" width="415" height="100" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="24" y="334" font-weight="700">基礎設施</text>
+    <text x="24" y="354" font-size="12" fill="var(--muted)">src/process/：子程序生命週期、逾時、清理</text>
+    <text x="24" y="372" font-size="12" fill="var(--muted)">src/windows/ ＋ native/windows/：Job Object、ACL</text>
+    <text x="24" y="390" font-size="12" fill="var(--muted)">src/config/：Zod 驗證的環境變數</text>
+
+    <rect x="435" y="310" width="415" height="100" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="449" y="334" font-weight="700">核心定義</text>
+    <text x="449" y="354" font-size="12" fill="var(--muted)">src/contracts/：對外可見的輸入／輸出 schema</text>
+    <text x="449" y="372" font-size="12" fill="var(--muted)">src/domain/：純函式（無副作用），證據、比較、圖</text>
+    <text x="449" y="390" font-size="12" fill="var(--muted)">最大的模組，約 400 個檔案</text>
+  </g>
+</svg>
+</div>
+
+<h3>主要目錄速覽</h3>
+<div class="tbl"><table>
+<tr><th>路徑</th><th>用途</th></tr>
+<tr><td><code>scripts/rea.mjs</code></td><td>可執行檔入口。參數為 <code>mcp</code> 時啟動 MCP 伺服器，其他則走 CLI。</td></tr>
+<tr><td><code>src/main.ts</code>、<code>src/main/</code></td><td>MCP stdio 伺服器的啟動、設定與生命週期。</td></tr>
+<tr><td><code>src/cli.ts</code>、<code>src/cli/</code></td><td>CLI 指令實作，依領域拆成 <code>androidCommands.ts</code>、<code>browserCommands.ts</code>、<code>setupCommands.ts</code> 等約 50 個檔案。</td></tr>
+<tr><td><code>src/server/</code></td><td>MCP 工具註冊，如 <code>registerNativeTools.ts</code>、<code>registerBrowserTools.ts</code>。</td></tr>
+<tr><td><code>src/application/</code></td><td>CLI 與 MCP 共用的業務流程（約 250 個檔案）。</td></tr>
+<tr><td><code>src/domain/</code></td><td>純邏輯：證據、比較、應用程式圖。</td></tr>
+<tr><td><code>bridge/</code></td><td>在外部工具內執行的橋接程式：<code>ghidra/*.java</code>、<code>hopper_bridge.py</code>、<code>android/ReaJadxBridge.java</code>、<code>mitmproxy/capture.py</code>。</td></tr>
+<tr><td><code>skills/</code>、<code>.agents/skills/</code></td><td>安裝給 AI 代理的工作指引（<code>reverse-engineer-anything/SKILL.md</code>）。</td></tr>
+<tr><td><code>docs/</code></td><td>完整英文文件，以及 20 種語言的 README（<code>docs/readme/README_zh-TW.md</code> 為繁中版）。</td></tr>
+<tr><td><code>website/</code></td><td>官方網站 <a href="https://rea.tools/zh-TW/">rea.tools</a> 的原始碼。</td></tr>
+<tr><td><code>tests/</code></td><td>Vitest 測試，<code>fixtures/</code> 中有假的 launcher、bridge、CDP 供測試使用。</td></tr>
+</table></div>
+
+<h3>開發者常用指令</h3>
+<pre><code>git clone https://github.com/morluto/rea.git
+cd rea
+npm ci                 # 安裝相依套件
+npm run build:cached   # 建置
+npm run check:fast     # 型別檢查＋lint
+npm run check:changed  # 快速檢查＋只跑變更相關測試
+npm run check:pr       # 送 PR 前的完整檢查</code></pre>
+<p class="small">技術棧：TypeScript、Node.js ESM、Vitest、Zod、Turborepo、oxlint／oxfmt、Playwright、Husky、release-please。貢獻規範見 <code>CONTRIBUTING.md</code>：歡迎 AI 協助產出的 PR，但每個 PR 都必須有一位能為整份變更負責的人類擁有者。</p>
+</section>
+
+<!-- 14 -->
+<section id="s14">
+<h2>14. 法律與安全須知（務必閱讀）</h2>
+<div class="callout danger"><strong>只分析你擁有或已獲授權檢查的軟體</strong>逆向工程在某些國家或軟體授權條款中可能受到限制。使用前請確認你有合法權利。</div>
+<h3>合法用途（官方支援）</h3>
+<p>資安研究、惡意程式與事件分析、漏洞研究與協調揭露、CTF 與教育、互通性、軟體保存、除錯或稽核自己擁有或已獲授權的軟體。</p>
+<h3>官方明確不支援的用途</h3>
+<ul>
+  <li>破解 DRM、授權檢查、反作弊系統或其他技術保護措施</li>
+  <li>開發遊戲外掛、竄改線上服務</li>
+  <li>繞過未經授權系統的驗證、機器人防護或存取控制</li>
+  <li>複製專有軟體或重製其受保護的程式碼與素材</li>
+  <li>規避 AI 模型供應商的使用政策</li>
+</ul>
+<h3>其他注意事項</h3>
+<ul>
+  <li><strong>資料隱私：</strong>REA 在本機分析，但分析結果會傳給你的 AI 代理，再送到該模型供應商，請留意其資料政策。</li>
+  <li><strong>執行階段分析有風險：</strong>靜態分析只讀檔案、不執行；但執行階段擷取會以你的使用者權限實際執行或操作目標程式。分析不明程式請在隔離環境（虛擬機）中進行。</li>
+  <li><strong>商用工具授權：</strong>Hopper、IDA、JEB 須自行合法取得授權，REA 不提供任何金鑰。</li>
+  <li><strong>官方來源：</strong>只從 <a href="https://github.com/morluto/rea">GitHub morluto/rea</a>、<a href="https://rea.tools/">rea.tools</a>、npm <code>rea-agents</code> 取得，名稱相似的 repo 不代表是官方版本。</li>
+</ul>
+</section>
+
+<!-- 15 -->
+<section id="s15">
+<h2>15. 學習路線建議</h2>
+<ol class="steps">
+<li><strong>第 1 天：裝好並跑通。</strong> 執行 <code>npx rea-agents@latest setup</code> 設定你常用的 AI 代理，並用 <code>doctor</code> 確認成功。</li>
+<li><strong>第 2 天：分析一個 Electron 應用。</strong> 挑一個你電腦上已安裝的 Electron 軟體（它的 <code>resources/app.asar</code>），請 AI 解釋某個功能。這一步不需要任何額外引擎。</li>
+<li><strong>第 3 天：分析一個 .NET 小工具。</strong> 用 <code>inspect-managed-members</code> 看看類別與方法，體會「沒有原始碼也能看懂結構」。</li>
+<li><strong>第 4–5 天：裝 Ghidra 試原生程式。</strong> 自己用 C 寫個小程式並編譯，再用 REA 反編譯，對照原始碼看偽程式碼有多接近。</li>
+<li><strong>進階：讀官方案例。</strong> 參考 <a href="https://rea.tools/zh-TW/showcase/">rea.tools 案例</a>：DX-Ball 聲音計算重建、Notion 剪貼簿 IPC 追蹤、TH04 DOS 彈幕計算還原。</li>
+</ol>
+<h3>延伸資源</h3>
+<ul>
+  <li>官方網站（含繁中）：<a href="https://rea.tools/zh-TW/">https://rea.tools/zh-TW/</a></li>
+  <li>圖解指南：<a href="https://rea.tools/zh-TW/guides/">https://rea.tools/zh-TW/guides/</a></li>
+  <li>繁中 README：<a href="https://github.com/morluto/rea/blob/main/docs/readme/README_zh-TW.md">docs/readme/README_zh-TW.md</a></li>
+  <li>安裝細節：<a href="https://github.com/morluto/rea/blob/main/docs/installation.md">docs/installation.md</a></li>
+  <li>CLI 指南：<a href="https://github.com/morluto/rea/blob/main/docs/cli.md">docs/cli.md</a></li>
+  <li>Discord 社群：<a href="https://discord.gg/GkcryMnJDM">https://discord.gg/GkcryMnJDM</a></li>
+</ul>
+<p class="small">本手冊根據 2026-10-14 的 main 分支（commit ffeb2d4，package 版本 6.4.0）整理。REA 更新頻繁，指令與支援範圍以官方最新文件為準。</p>
+</section>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='複製';
+  b.addEventListener('click',function(){
+    var t=pre.querySelector('code')?pre.querySelector('code').innerText:pre.innerText;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='已複製';setTimeout(function(){b.textContent='複製'},1200)});
+  });
+  pre.appendChild(b);
+});
+(function(){
+  var root=document.documentElement,btn=document.getElementById('themeBtn');
+  try{var s=localStorage.getItem('rea-theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';root.setAttribute('data-theme',next);
+    try{localStorage.setItem('rea-theme',next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
