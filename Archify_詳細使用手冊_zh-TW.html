@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archify Repo 分析與詳細使用手冊</title>
+  <style>
+    :root {
+      --bg: #f3f6fa; --surface: #fff; --surface-2: #edf5f3;
+      --text: #16202d; --muted: #617080; --line: #d8e1e8;
+      --primary: #176b5b; --primary-dark: #0d473e; --accent: #7c3aed;
+      --blue: #1e5fa8; --warn: #986500; --danger: #b42318;
+      --code-bg: #101820; --code-text: #dcebe7;
+      --shadow: 0 10px 32px rgba(19, 48, 43, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text); background: var(--bg);
+      font-family: "Segoe UI", "Noto Sans TC", Arial, sans-serif; line-height: 1.72;
+    }
+    a { color: var(--blue); }
+    header {
+      color: white; padding: 56px 24px 48px;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.16), transparent 25rem),
+        linear-gradient(135deg, #092f2a, #176b5b 55%, #1e5fa8);
+    }
+    header .inner, main { max-width: 1220px; margin: auto; }
+    header h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; }
+    header p { max-width: 920px; margin: 8px 0; color: #e2f4ef; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .pill {
+      display: inline-block; padding: 5px 11px; border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px; background: rgba(255,255,255,.1); font-size: .9rem;
+    }
+    main {
+      display: grid; grid-template-columns: 275px minmax(0, 1fr);
+      gap: 28px; padding: 28px 20px 66px; align-items: start;
+    }
+    nav {
+      position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto;
+      padding: 18px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 15px; box-shadow: var(--shadow);
+    }
+    nav strong { display: block; margin-bottom: 8px; color: var(--primary-dark); }
+    nav a {
+      display: block; padding: 5px 7px; border-radius: 7px;
+      color: #354456; text-decoration: none; font-size: .93rem;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--primary); background: var(--surface-2); }
+    article { min-width: 0; }
+    section {
+      margin-bottom: 24px; padding: 27px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    }
+    h2 { margin: 0 0 16px; color: var(--primary-dark); font-size: 1.66rem; }
+    h3 { margin-top: 28px; color: #28524b; }
+    h4 { margin-bottom: 6px; color: #365f58; }
+    p, li { color: #334155; }
+    code {
+      padding: 2px 5px; border-radius: 5px; background: #eaf0f4; color: #8b1d54;
+      font-family: Consolas, "Cascadia Code", monospace;
+    }
+    pre {
+      overflow: auto; padding: 17px; border-radius: 11px;
+      background: var(--code-bg); color: var(--code-text); line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    pre code { padding: 0; color: inherit; background: transparent; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: .94rem; }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #214d45; background: #e8f3f0; }
+    tr:nth-child(even) td { background: #fbfcfd; }
+    .callout {
+      margin: 16px 0; padding: 14px 16px; border-left: 4px solid var(--primary);
+      border-radius: 8px; background: var(--surface-2);
+    }
+    .callout.warn { border-color: #d99a00; background: #fff8df; }
+    .callout.danger { border-color: var(--danger); background: #fff1f0; }
+    .callout.info { border-color: var(--blue); background: #eef6ff; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfd; }
+    .card b { display: block; color: var(--primary-dark); font-size: 1.08rem; }
+    .tag {
+      display: inline-block; margin: 2px 3px 2px 0; padding: 2px 8px;
+      color: #31534d; background: #e3f0ed; border-radius: 999px; font-size: .84rem;
+    }
+    .prompt-label {
+      display: inline-block; margin-top: 8px; padding: 3px 9px;
+      color: white; background: var(--accent); border-radius: 6px 6px 0 0;
+      font-size: .84rem; font-weight: 700;
+    }
+    .small { color: var(--muted); font-size: .9rem; }
+    .checklist { padding-left: 0; list-style: none; }
+    .checklist li::before { content: "□"; margin-right: 9px; color: var(--primary); font-weight: bold; }
+    footer { max-width: 1220px; margin: -42px auto 40px; padding: 0 20px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 900px) {
+      main { display: block; }
+      nav { position: static; max-height: none; margin-bottom: 24px; }
+      section { padding: 20px; }
+    }
+    @media print {
+      body { background: white; }
+      header { color: black; background: white; padding: 20px 0; }
+      header p { color: #333; }
+      .pill { color: #333; border-color: #aaa; }
+      main { display: block; max-width: none; padding: 0; }
+      nav { display: none; }
+      section { break-inside: avoid; box-shadow: none; border: 0; padding: 10px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>Archify Repo 分析與詳細使用手冊</h1>
+      <p>從 Claude Code、Cursor、GitHub Copilot、Gemini CLI、OpenCode、Raven 等主流 AI 工具的操作方式，到五種技術圖、Typed JSON IR、校驗、原子交付與互動 Viewer 的完整繁體中文指南。</p>
+      <div class="meta">
+        <span class="pill">分析日期：2026-08-28</span>
+        <span class="pill">Commit：9a5060566c83</span>
+        <span class="pill">開發版：2.16.0-dev.0</span>
+        <span class="pill">Node.js ≥ 18</span>
+        <span class="pill">License：MIT</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="文件目錄">
+      <strong>目錄</strong>
+      <a href="#overview">1. Archify 是什麼</a>
+      <a href="#concept">2. 核心概念</a>
+      <a href="#install">3. 主流 AI 工具與環境</a>
+      <a href="#agent">4. 跨工具使用方式</a>
+      <a href="#choose">5. 五種圖型怎麼選</a>
+      <a href="#architecture">6. Architecture</a>
+      <a href="#workflow">7. Workflow</a>
+      <a href="#sequence">8. Sequence</a>
+      <a href="#dataflow">9. Data Flow</a>
+      <a href="#lifecycle">10. Lifecycle</a>
+      <a href="#mermaid">11. Mermaid 轉 Archify</a>
+      <a href="#cli">12. CLI 指令</a>
+      <a href="#json">13. Typed JSON IR</a>
+      <a href="#quality">14. 校驗、修復與交付</a>
+      <a href="#preview">15. 即時預覽與視覺檢查</a>
+      <a href="#viewer">16. Viewer 操作</a>
+      <a href="#delta">17. Architecture Delta</a>
+      <a href="#evidence">18. Repo 證據</a>
+      <a href="#brands">19. Brand Marks</a>
+      <a href="#advanced">20. 視覺與進階設定</a>
+      <a href="#ci">21. CI 與團隊流程</a>
+      <a href="#troubleshooting">22. 疑難排解</a>
+      <a href="#limits">23. 邊界與限制</a>
+      <a href="#quick">24. Prompt 快速庫</a>
+    </nav>
+
+    <article>
+      <section id="overview">
+        <h2>1. Archify 是什麼</h2>
+        <p><strong>Archify</strong> 是一套可搭配主流 AI coding assistant 使用的技術圖產生工具。無論使用 Claude Code、Cursor、GitHub Copilot、Gemini CLI、OpenCode 或 Raven，基本分工都相同：AI 助手根據自然語言或真實程式碼建立符合 Schema 的 Typed JSON IR；Archify 再以本機 Node.js renderer 校驗版面與語意，確定性地編譯成可互動、可攜式、單檔 HTML/SVG。</p>
+        <div class="grid">
+          <div class="card"><b>AI-first</b>一般使用者只需在慣用 AI 工具中描述想解釋的系統，不必手寫座標或 JSON。</div>
+          <div class="card"><b>Typed JSON IR</b>五種圖各有嚴格 Schema，未知欄位直接拒絕，不會靜默忽略。</div>
+          <div class="card"><b>Validated Delivery</b>不只檢查 JSON，還檢查箭頭、交叉、標籤、圖例與成品 HTML。</div>
+          <div class="card"><b>Standalone Viewer</b>成品是一個 HTML，可搜尋、聚焦、追路徑、切主題與匯出。</div>
+          <div class="card"><b>Truth Boundary</b>互動功能只使用作者明確寫入的節點與關係，不推測不存在的拓撲。</div>
+          <div class="card"><b>Architecture Delta</b>比較 Before／Delta／After，區分語意、拓撲、移動與重路由。</div>
+        </div>
+        <div class="callout"><strong>它不是：</strong>一般 WYSIWYG 繪圖軟體、Mermaid 換皮工具、全自動 Graphviz／ELK layout，也不是託管分享平台。</div>
+      </section>
+
+      <section id="concept">
+        <h2>2. 核心概念與處理流程</h2>
+        <pre><code>自然語言需求／Repository 證據／Mermaid 拓撲
+                 ↓
+       主流 AI 助手選擇圖型與範圍
+                 ↓
+          Typed JSON IR 候選檔
+                 ↓
+       validate：Schema + Geometry + Composition
+                 ↓
+     deliver：凍結輸入 → 產生成品 → 9 項檢查
+                 ↓
+          原子替換可信任 HTML
+                 ↓
+ visual-check／瀏覽器人工檢查／分享與匯出</code></pre>
+        <h3>Archify 最重要的設計原則</h3>
+        <ul>
+          <li><strong>一條清楚主線：</strong>先讓讀者看懂最重要路徑，再加入必要支線。</li>
+          <li><strong>少而準：</strong>第一張圖以 8–12 個主要節點為宜，輔助資訊放 cards，不用更多線補充所有細節。</li>
+          <li><strong>事實優先：</strong>不知道的 owner、region、protocol 或依賴不應自行推測。</li>
+          <li><strong>版面是產品：</strong>Archify 不採通用自動 layout；AI 助手必須根據故事做有限度的空間判斷。</li>
+          <li><strong>最後好圖：</strong>無效候選不能覆蓋先前已驗證成品。</li>
+        </ul>
+      </section>
+
+      <section id="install">
+        <h2>3. 主流 AI 工具、安裝位置與環境確認</h2>
+        <p>Archify 的核心不是綁定某一個模型或聊天介面，而是「Skill 說明 + Node.js CLI + Typed JSON IR」。不同 AI 工具的 Skill 探索、斜線命令與權限模型不同，但後續的 Prompt、JSON、校驗及交付流程一致。</p>
+
+        <h3>主流工具使用定位</h3>
+        <table>
+          <thead><tr><th>AI 工具</th><th>Archify repo 的支援狀態</th><th>建議使用方式</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Claude Code</strong></td><td>官方明列完整 Skill workflow</td><td>安裝至 <code>~\.claude\skills\</code> 或專案的 <code>.claude\skills\</code>，在對話中明確要求使用 <code>archify</code>。</td></tr>
+            <tr><td><strong>Cursor</strong></td><td>官方明列，並提供 agent-aware quick start</td><td>使用下方明確安裝命令；在 Agent 模式提供目標、範圍、證據與輸出位置。</td></tr>
+            <tr><td><strong>OpenCode</strong></td><td>官方明列完整 Skill workflow</td><td>安裝至 <code>~\.config\opencode\skills\</code>、<code>.opencode\skills\</code> 或相容的 <code>.agents\skills\</code>。</td></tr>
+            <tr><td><strong>Raven</strong></td><td>官方明列，但不在 agent switcher 內</td><td>以 ZIP 手動安裝至 Raven workspace，再用相同自然語言 Prompt 呼叫。</td></tr>
+            <tr><td><strong>GitHub Copilot</strong></td><td>此 commit 的 README 未宣告專屬整合</td><td>若使用支援 Agent Skills 與終端工具的 Copilot 環境，可載入 Archify Skill；否則把 <code>SKILL.md</code> 規則加入工作區指令，讓 Agent 產生 JSON 並執行 CLI。</td></tr>
+            <tr><td><strong>Gemini CLI</strong></td><td>此 commit 的 README 未宣告專屬整合</td><td>在具備 Skill／自訂指令與 shell 執行能力的環境中提供 <code>SKILL.md</code>；要求 Gemini 遵守 Schema、執行 validate／deliver，而不是只輸出示意圖。</td></tr>
+            <tr><td><strong>Codex CLI</strong></td><td>官方明列相容選項之一</td><td>可正常使用，但只是多個 host 之一；本手冊不以它作為預設操作入口。</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn"><strong>支援邊界：</strong>「可讓 AI 讀取 SKILL.md 並執行 Node.js」不等於「Archify 官方已為該產品提供原生安裝器」。GitHub Copilot 與 Gemini CLI 的實際 Skill 目錄、核准提示及命令名稱，應以所用版本的官方文件為準。</div>
+
+        <h3>通用全域安裝</h3>
+        <pre><code>npx skills add tt-a1i/archify -g</code></pre>
+        <p><code>skills</code> CLI 會依所選 host 安裝 Skill。若需要精確指定支援的 host，可使用 Archify 的 agent-aware quick start，或使用該 host 對應的 <code>--agent</code> 值。</p>
+
+        <h3>Cursor 明確、非互動安裝</h3>
+        <pre><code>npx -y skills add tt-a1i/archify ^
+  --skill archify --agent cursor --global --copy --yes</code></pre>
+
+        <h3>Claude Code／OpenCode</h3>
+        <p>可使用通用安裝器，或把完整 <code>archify</code> Skill 目錄放入下列全域／專案位置：</p>
+        <pre><code>Claude Code：~\.claude\skills\archify
+OpenCode：   ~\.config\opencode\skills\archify
+              .opencode\skills\archify
+              .agents\skills\archify</code></pre>
+
+        <h3>GitHub Copilot／Gemini CLI 的相容使用</h3>
+        <p>若目前版本可探索 Agent Skills，優先使用其 Skill 安裝與啟用機制。若無原生探索功能，至少讓 AI 工具讀取 <code>archify\SKILL.md</code>、<code>archify\schemas\</code> 與相關 reference，並允許它在終端執行：</p>
+        <pre><code>node &lt;Archify Skill 根目錄&gt;\bin\archify.mjs guide "你的需求"
+node &lt;Archify Skill 根目錄&gt;\bin\archify.mjs validate spec.json --quality showcase
+node &lt;Archify Skill 根目錄&gt;\bin\archify.mjs deliver spec.json output.html --quality showcase</code></pre>
+        <p>只把 Prompt 貼入一般聊天視窗、卻不提供檔案與終端權限時，AI 可以協助規劃或撰寫 JSON，但無法完成 Archify 的本機校驗、交付與 visual-check。</p>
+
+        <h3>Raven</h3>
+        <p>將 repo 的 <code>archify.zip</code> 解壓到 <code>~\.raven\workspace\skills</code>，最終目錄為 <code>~\.raven\workspace\skills\archify</code>。</p>
+        <h3>檢查 Runtime</h3>
+        <pre><code>cd &lt;Archify Skill 根目錄&gt;
+node bin\archify.mjs doctor</code></pre>
+        <p>正常會檢查 Node.js、template、renderer、preview、visual-check、output path、guide、compare、validator 與五種圖型。核心 runtime 需要 Node.js 18 以上，正式執行不需要安裝 npm dependencies。</p>
+        <h3>產生 Demo</h3>
+        <pre><code>node bin\archify.mjs demo D:\Temp\archify-demo</code></pre>
+        <p>此命令會產生可直接開啟的 <code>archify-demo.html</code>。</p>
+      </section>
+
+      <section id="agent">
+        <h2>4. 跨主流 AI 工具的推薦使用方式</h2>
+        <p>一般使用者不必先學 Schema，也不必手動安排座標。在 Claude Code、Cursor、GitHub Copilot、Gemini CLI、OpenCode 或 Raven 中，都先說明要回答的問題、圖的範圍、要保留的主路徑、證據要求與輸出位置，讓 AI 助手建立 JSON、校驗、修復與交付。</p>
+
+        <h3>各工具如何發出請求</h3>
+        <table>
+          <thead><tr><th>使用環境</th><th>建議開場方式</th><th>注意事項</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code／OpenCode／Raven</td><td><code>請使用 archify Skill...</code></td><td>確認工具已探索到 Skill，並允許讀取 repo、寫入輸出及執行 Node.js。</td></tr>
+            <tr><td>Cursor Agent</td><td><code>Use archify，分析目前 workspace...</code></td><td>使用 Agent 模式，不要只在純聊天模式要求產生圖片。</td></tr>
+            <tr><td>GitHub Copilot Agent／CLI</td><td><code>請依 archify SKILL.md 的 contract...</code></td><td>若未自動識別 Skill，明確指出 SKILL.md 路徑及輸出目錄。</td></tr>
+            <tr><td>Gemini CLI</td><td><code>請載入 archify Skill 規則並...</code></td><td>要求實際執行 validate／deliver，避免只回傳未驗證 JSON 或 Mermaid。</td></tr>
+            <tr><td>一般 Web AI 聊天</td><td>貼上系統描述，請它協助整理 Archify spec</td><td>通常無本機 Node.js、repo 或檔案權限；只能做前期設計，最後仍須在本機完成交付。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>通用 Prompt 結構</h3>
+        <pre><code>請使用 archify Skill。
+
+目標：要用這張圖回答什麼問題
+範圍：要包含與排除哪些系統／流程
+來源：repository、文件、系統描述或 Mermaid
+主線：最重要的 request／data／state path
+限制：不得推測的 owner、region、protocol 或依賴
+品質：showcase
+交付：JSON source、單檔 HTML、validation receipt
+檢查：可用瀏覽器時執行 visual-check，誠實回報 passed／failed／skipped</code></pre>
+
+        <span class="prompt-label">Repository 高層架構 Prompt</span>
+        <pre><code>請使用 archify 分析這個 repository，生成高層運行時架構圖。
+
+要求：
+- 以真實程式碼、設定與部署檔為依據
+- 只保留 8–12 個核心運行時元件
+- 突出一條主要 request 或 data path
+- 標示外部依賴與真實信任邊界
+- 輔助資訊放在 cards，不要繼續增加連線
+- 使用 showcase quality
+- 交付單檔 HTML，並回報 validation receipt
+- 若可使用瀏覽器，完成 visual-check 並誠實回報結果
+
+請不要因檔名相近就推測 runtime 關係。</code></pre>
+
+        <span class="prompt-label">既有系統描述 Prompt</span>
+        <pre><code>請使用 archify 將下列系統描述畫成一張 Architecture：
+使用者經 CloudFront 與 ALB 呼叫 FastAPI；
+FastAPI 驗證 Auth0 JWT，查 Redis，miss 時讀 PostgreSQL；
+寫入操作會發布到 Kafka，Worker 消費後呼叫外部 Billing API。
+
+請讓主要讀取路徑水平呈現，
+把 Auth、cache fallback 與 async worker 放成短支線。
+不要添加描述中未提供的 region、owner 或 protocol。</code></pre>
+
+        <h3>對話中細調</h3>
+        <pre><code>增加 Redis，但不要改變主要請求路徑。
+把 Authentication 放到主線上方。
+將失敗與重試路徑移到下方 exception lane。
+縮短重複標籤，但保留 protocol 與 async 語意。
+為「部署流程」新增一個 guided view，不改動拓撲。</code></pre>
+        <div class="callout info"><strong>跨工具建議：</strong>不同 AI host 的 Skill 啟用語法可能不同，但 Prompt 本身可保持一致。細調時說清楚「只改什麼」及「不得改什麼」，以保留 Typed Source 並避免整張圖被重寫。</div>
+      </section>
+
+      <section id="choose">
+        <h2>5. 五種圖型怎麼選</h2>
+        <table>
+          <thead><tr><th>圖型</th><th>主要回答</th><th>典型用途</th><th>關鍵輸入</th></tr></thead>
+          <tbody>
+            <tr><td><code>architecture</code></td><td>系統裡有什麼、如何連接、邊界在哪？</td><td>服務、儲存、雲端、安全與基礎設施</td><td>元件、連線、外部依賴、邊界</td></tr>
+            <tr><td><code>workflow</code></td><td>誰在什麼階段做什麼？</td><td>CI/CD、審批、Runbook、工具調用</td><td>泳道、步驟、主路徑、分支、例外</td></tr>
+            <tr><td><code>sequence</code></td><td>一次互動依時間如何發生？</td><td>API、Auth、cache miss、async trace</td><td>參與者、訊息順序、返回、同步／非同步</td></tr>
+            <tr><td><code>dataflow</code></td><td>資料從哪裡來、如何變換、到哪裡？</td><td>ETL、血緣、PII、warehouse、消費者</td><td>來源、階段、分類、轉換、儲存</td></tr>
+            <tr><td><code>lifecycle</code></td><td>物件或工作有哪些狀態與轉移？</td><td>訂單、部署、任務、訂閱、事件處理</td><td>狀態、事件、等待、重試、取消、終態</td></tr>
+          </tbody>
+        </table>
+        <h3>不確定時使用 Guide</h3>
+        <pre><code>node bin\archify.mjs guide "顯示 CI/CD 檢查、審批、部署和回滾"
+node bin\archify.mjs guide "Kafka Topic、Consumer Group、重放與 DLQ" --json --lang zh</code></pre>
+        <p>Guide 只推薦類型與 Prompt 配方，不會直接產圖。若 confidence 很低或 recommendation 不符預期，重新用更具體的場景描述，或直接指定圖型。</p>
+      </section>
+
+      <section id="architecture">
+        <h2>6. Architecture：系統、服務與邊界</h2>
+        <p>
+          <span class="tag">Repository Overview</span><span class="tag">Cloud Topology</span>
+          <span class="tag">Trust Boundary</span><span class="tag">Ownership</span>
+        </p>
+        <h3>適用</h3>
+        <ul>
+          <li>新人快速理解 repository 的 runtime components。</li>
+          <li>方案評審、服務拆分、外部依賴與信任邊界。</li>
+          <li>生產部署與 ownership review。</li>
+        </ul>
+        <span class="prompt-label">Repository Architecture Prompt</span>
+        <pre><code>請使用 archify 產生這個 repository 的 Architecture。
+先檢查 entrypoints、runtime boundaries、storage、transport、
+deployment configuration 與 external integrations。
+
+圖中只保留：
+- Client／入口層
+- 核心服務
+- 資料庫與快取
+- Message bus／background worker
+- 外部服務
+- 有證據的 security／region boundary
+
+請選擇一條最重要的 request path 作為主線。
+每個元件的 label 使用產品或服務名稱，
+sublabel 說明 runtime 技術或責任。
+不要把資料夾結構直接當成 architecture。</code></pre>
+
+        <h3>生產部署 Ownership Review</h3>
+        <pre><code>請使用 archify 建立 Production Deployment Architecture，
+並明確啟用 deployment-ownership engineering profile。
+
+來源資料在 docs/deployment-inventory.md。
+每個非 external 元件都必須標明 owner，
+每個 workload 必須屬於唯一 region，
+database 必須位於 security-group，
+跨 region 或 security-group 的連線必須標記實際 crossing mechanism。
+
+未知資料不得猜測；請先列出缺失 facts，
+資料完整後再進行 fail-closed validation。</code></pre>
+        <div class="callout warn"><strong>注意：</strong><code>deployment-ownership</code> 只驗證作者寫進 JSON 的 facts，不代表 Archify 已連線檢查真實雲端環境。</div>
+      </section>
+
+      <section id="workflow">
+        <h2>7. Workflow：流程、責任與例外</h2>
+        <p>Workflow 使用 lanes 表示角色／責任，columns 表示進度。主路徑應單調向前，retry、rejection 與 exception 回路放在主泳道外側。</p>
+
+        <span class="prompt-label">CI/CD Prompt</span>
+        <pre><code>請使用 archify 產生 CI/CD Workflow。
+
+參與者：
+Developer、GitHub Actions、Security Review、Release Manager、
+Kubernetes、Observability。
+
+主流程：
+Commit → Unit Test → Build → SAST → Approval →
+Deploy Canary → Health Check → Promote。
+
+例外：
+- Unit Test 失敗回到 Developer
+- SAST High finding 阻擋部署
+- Canary 指標異常執行 rollback
+
+請用泳道清楚表達責任，
+happy path 保持由左到右，
+失敗與回滾放在例外泳道。</code></pre>
+
+        <span class="prompt-label">Incident Runbook Prompt</span>
+        <pre><code>請使用 archify 將 docs/incident-runbook.md 轉為 Workflow。
+突出 Detect → Triage → Mitigate → Recover → Review 主路徑。
+把需要 Incident Commander 核准的步驟放在獨立 lane。
+將缺少資訊、升級與 rollback 畫成次要分支。
+不要把 Runbook 每個文字段落都變成節點。</code></pre>
+      </section>
+
+      <section id="sequence">
+        <h2>8. Sequence：API、時序與回傳</h2>
+        <p>Sequence 依垂直方向表達時間，適合精確說明一次 request。參與者按對話角色排列；forward、return、security、async 使用語意 variant，而不是裝飾。</p>
+
+        <span class="prompt-label">Cache Miss Prompt</span>
+        <pre><code>請使用 archify 畫出下列 Sequence：
+Browser → React Web App → API → JWT Validator →
+Redis → PostgreSQL → Kafka Trace。
+
+流程：
+1. Web App 呼叫 GET /dashboard
+2. API 驗證 JWT
+3. API 查 Redis
+4. Redis 回傳 miss
+5. API 查 PostgreSQL
+6. API 回寫 Redis
+7. API 非同步送出 trace
+8. API 回傳 200 JSON
+
+請明確區分 forward、return、security 與 dashed async，
+不要把 trace 畫成阻塞 user response。</code></pre>
+
+        <h3>寬畫布</h3>
+        <p>若參與者名稱長、畫布很寬，可要求 <code>meta.column_fit: "spread"</code>，讓欄距與 participant box 使用可用寬度，而不是先縮短語意名稱。</p>
+      </section>
+
+      <section id="dataflow">
+        <h2>9. Data Flow：資料管線、分類與血緣</h2>
+        <p>Data Flow 以 stages 表示來源、攝取、處理、儲存、消費等階段，並可在 flow 上加入 classification，適合資料治理與敏感資料評審。</p>
+
+        <span class="prompt-label">Product Analytics Prompt</span>
+        <pre><code>請使用 archify 產生 Product Analytics Data Flow。
+
+來源：Web SDK、Mobile SDK
+攝取：Edge Collector
+處理：Consent Filter、Kafka
+儲存：PII Vault、Data Warehouse、Feature Store
+消費：BI Dashboard、ML Ranking
+
+要求：
+- 標示 user events、device events、PII touch、non-PII、derived
+- PII 與一般 analytics 儲存分開
+- 將 restricted join 畫成 security flow
+- 主資料路徑保持由左到右
+- batch feature path 不要壓過即時 collection path。</code></pre>
+
+        <span class="prompt-label">Kafka / DLQ Prompt</span>
+        <pre><code>請使用 archify 畫出訂單事件 Data Flow：
+Order Service → orders.v1 → Validation → Enrichment →
+Warehouse 與 Notification Consumer。
+無效事件進 DLQ，可由 Replay Job 重新送回 Validation。
+每條 flow 標示資料契約、保留策略或 classification，
+不要只寫「send data」。</code></pre>
+      </section>
+
+      <section id="lifecycle">
+        <h2>10. Lifecycle：狀態、等待、重試與終態</h2>
+        <p>Lifecycle 適合 state machine。正常階段在主 rail，等待、可恢復錯誤與終態分層顯示。可恢復 failure 必須有真正 transition 回到 active state，不能只在 card 寫「可重試」。</p>
+
+        <span class="prompt-label">Order Lifecycle Prompt</span>
+        <pre><code>請使用 archify 產生訂單 Lifecycle。
+
+主路徑：
+Draft → Submitted → Payment Pending → Paid →
+Fulfilling → Shipped → Completed
+
+等待：
+Awaiting Customer Action、Manual Review
+
+例外：
+Payment Failed 可重試回 Payment Pending；
+Inventory Failed 回到 Manual Review。
+
+終態：
+Cancelled、Expired、Refunded。
+
+請清楚區分 waiting、failure、success 與 terminal，
+不要讓 Cancelled 或 Expired 再指回 active state。</code></pre>
+
+        <span class="prompt-label">Async Job Lifecycle Prompt</span>
+        <pre><code>請使用 archify 畫出 Async Job Lifecycle：
+Queued → Planning → Running → Verifying → Completed。
+Running 可能進 Needs Approval、Blocked 或 Retryable Failure。
+Approval 通過回 Running；Failure 在 retry budget 內回 Running；
+超過 budget 進 Failed；使用者可從等待狀態 Cancel。
+標出 Timeout 與 Expired 的差異。</code></pre>
+      </section>
+
+      <section id="mermaid">
+        <h2>11. Mermaid 轉 Archify</h2>
+        <p>Archify 接受貼上的 Mermaid 作為輸入語意，但目前<strong>沒有 Mermaid Parser</strong>。Agent 會閱讀拓撲並重新編寫 Archify JSON，而不是機械轉換原 Mermaid 的 styling 或座標。</p>
+        <table>
+          <thead><tr><th>Mermaid</th><th>通常轉為</th></tr></thead>
+          <tbody>
+            <tr><td><code>flowchart</code>／<code>graph</code></td><td>流程用 Workflow；系統元件地圖用 Architecture。</td></tr>
+            <tr><td><code>sequenceDiagram</code></td><td>Sequence。</td></tr>
+            <tr><td><code>stateDiagram</code></td><td>Lifecycle。</td></tr>
+          </tbody>
+        </table>
+        <pre><code>請使用 archify 將以下 Mermaid 轉為可互動 HTML。
+保留節點、方向、分支、訊息與狀態語意，
+但重新設計版面，不保留 Mermaid styling。
+先判斷應使用 architecture、workflow、sequence 或 lifecycle。
+若 Mermaid 含糊，列出歧義，不要自行創造系統 facts。
+
+```mermaid
+sequenceDiagram
+  Browser->>API: GET /orders
+  API->>Redis: get
+  Redis-->>API: miss
+  API->>DB: SELECT
+  DB-->>API: rows
+  API-->>Browser: 200
+```</code></pre>
+      </section>
+
+      <section id="cli">
+        <h2>12. CLI 指令完整說明</h2>
+        <p>以下命令假設目前位於安裝後的 <code>archify</code> Skill 根目錄。</p>
+        <table>
+          <thead><tr><th>命令</th><th>用途</th><th>適用時機</th></tr></thead>
+          <tbody>
+            <tr><td><code>doctor</code></td><td>檢查完整 runtime 與五種 renderer。</td><td>安裝後、升級後、排錯第一步。</td></tr>
+            <tr><td><code>demo [dir]</code></td><td>建立單檔示範成品。</td><td>快速確認瀏覽器可開啟。</td></tr>
+            <tr><td><code>examples</code></td><td>列出內建已渲染範例路徑。</td><td>找結構參考。</td></tr>
+            <tr><td><code>guide</code></td><td>依場景推薦圖型與 Prompt。</td><td>不確定該畫哪種圖。</td></tr>
+            <tr><td><code>render</code></td><td>快速由 JSON 產生 HTML。</td><td>本機探索，不作正式可信交付。</td></tr>
+            <tr><td><code>validate</code></td><td>校驗 JSON、geometry 與成品 composition。</td><td>每次修改候選 JSON 後。</td></tr>
+            <tr><td><code>inspect</code></td><td>輸出 Architecture layout 資訊。</td><td>診斷 Architecture 擺放／線路。</td></tr>
+            <tr><td><code>check</code></td><td>檢查既有 HTML artifact。</td><td>確認成品結構。</td></tr>
+            <tr><td><code>deliver</code></td><td>凍結輸入、完整檢查、原子提交與回執。</td><td>正式交付、文件或 CI。</td></tr>
+            <tr><td><code>preview</code></td><td>監看單一 JSON，僅刷新最後通過版本。</td><td>使用者明確需要互動式編圖循環。</td></tr>
+            <tr><td><code>visual-check</code></td><td>多桌面尺寸 containment 與 light/dark 截圖。</td><td>deliver 後蒐集視覺證據。</td></tr>
+            <tr><td><code>compare</code></td><td>比較兩份 Architecture snapshot。</td><td>PR／設計變更 review。</td></tr>
+            <tr><td><code>brands</code></td><td>查詢或擷取品牌標記。</td><td>圖中要顯示真實產品 identity。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>常用命令</h3>
+        <pre><code>node bin\archify.mjs validate architecture input.json ^
+  --quality showcase --json
+
+node bin\archify.mjs deliver architecture input.json output.html ^
+  --quality showcase --json
+
+node bin\archify.mjs deliver workflow workflow.json workflow.html ^
+  --quality showcase --open --json
+
+node bin\archify.mjs inspect architecture input.json
+
+node bin\archify.mjs check output.html</code></pre>
+      </section>
+
+      <section id="json">
+        <h2>13. Typed JSON IR 結構</h2>
+        <p>每份 JSON 都必須包含 <code>schema_version: 1</code>、正確的 <code>diagram_type</code>、至少有 <code>title</code> 的 <code>meta</code>，以及該圖型的主要陣列。各層使用 <code>additionalProperties: false</code>，欄位拼錯會直接失敗。</p>
+        <table>
+          <thead><tr><th>圖型</th><th>主要陣列</th></tr></thead>
+          <tbody>
+            <tr><td>Architecture</td><td><code>components</code>、<code>boundaries</code>、<code>connections</code></td></tr>
+            <tr><td>Workflow</td><td><code>lanes</code>、<code>phases</code>、<code>groups</code>、<code>mainPath</code>、<code>nodes</code>、<code>edges</code></td></tr>
+            <tr><td>Sequence</td><td><code>participants</code>、<code>segments</code>、<code>messages</code>、<code>activations</code></td></tr>
+            <tr><td>Data Flow</td><td><code>stages</code>、<code>nodes</code>、<code>flows</code></td></tr>
+            <tr><td>Lifecycle</td><td><code>lanes</code>、<code>states</code>、<code>transitions</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Architecture 最小概念範例</h3>
+        <pre><code>{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Order Service Overview",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Web Client",
+      "pos": [40, 220],
+      "size": [130, 60]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Order API",
+      "sublabel": "Node.js",
+      "pos": [260, 220],
+      "size": [130, 60]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "pos": [480, 220],
+      "size": [130, 60]
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "api",
+      "label": "HTTPS"
+    },
+    {
+      "id": "persist",
+      "from": "api",
+      "to": "db",
+      "label": "SQL"
+    }
+  ]
+}</code></pre>
+
+        <h3>共用限制</h3>
+        <ul>
+          <li>ID 必須符合 <code>^[a-zA-Z][a-zA-Z0-9_-]*$</code>，且集合內唯一。</li>
+          <li>Component type：<code>frontend</code>、<code>backend</code>、<code>database</code>、<code>cloud</code>、<code>security</code>、<code>messagebus</code>、<code>external</code>。</li>
+          <li>一般 variant：<code>default</code>、<code>emphasis</code>、<code>security</code>、<code>dashed</code>；Sequence 另有 <code>return</code>。</li>
+          <li>關係應盡量有穩定 ID，Architecture Delta 需要 connection ID 進行可靠比較。</li>
+          <li>最多五個 <code>meta.views</code>，每個 view 只能 focus 真實存在的 node ID。</li>
+        </ul>
+      </section>
+
+      <section id="quality">
+        <h2>14. 校驗、修復與可信交付</h2>
+        <h3>Quality Profile</h3>
+        <table>
+          <thead><tr><th>Profile</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>standard</code></td><td>探索階段與較寬鬆相容性；部分 composition 問題可能是 warning。</td></tr>
+            <tr><td><code>showcase</code></td><td>正式成品；需通過完整 9 項 artifact checks，0 errors、0 warnings。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Showcase 主要檢查</h3>
+        <ul>
+          <li>只存在一個主要 SVG。</li>
+          <li>座標為有限值、箭頭與 route 合法。</li>
+          <li>標籤不遮蓋其他 route。</li>
+          <li>不接受不相關線路交叉或模糊共用 corridor。</li>
+          <li>線路不能沿 structural border 長距離行走。</li>
+          <li>route segment 與轉角長度符合節奏。</li>
+          <li>Legend 不與主要內容衝突。</li>
+        </ul>
+
+        <h3>修復 diagnostics[]</h3>
+        <pre><code>{
+  "code": "composition/label-route-clearance",
+  "severity": "error",
+  "subject": { "relationship": "cache-read" },
+  "evidence": { "...": "measured facts" },
+  "supportedFixes": [
+    "adjust labelAt, labelDx, labelDy, labelSegment..."
+  ]
+}</code></pre>
+        <ol>
+          <li>讀取穩定的 <code>code</code>。</li>
+          <li>只修改 <code>subject</code> 指到的物件。</li>
+          <li>根據 <code>evidence</code> 理解實際測量問題。</li>
+          <li>只使用 <code>supportedFixes</code> 列出的控制方式。</li>
+          <li>重新執行 <code>validate</code>，不要整張圖重寫。</li>
+          <li>若連續兩輪沒有改善最佳錯誤數，停止並誠實回報未解問題。</li>
+        </ol>
+
+        <h3>Deliver 回執</h3>
+        <p>成功的 <code>deliver --json</code> 會包含 specification 與 artifact 的 SHA-256、byte count，以及 validation 摘要。例如：</p>
+        <pre><code>command: deliver
+type: architecture
+validation:
+  checksPassed: 9
+  checkCount: 9
+  compositionProfile: showcase
+  errors: 0
+  warnings: 0</code></pre>
+        <div class="callout danger"><strong>規則：</strong>非零 exit code 絕不能描述為成功。Validation 成功也不等於人工視覺檢查成功。</div>
+      </section>
+
+      <section id="preview">
+        <h2>15. 即時預覽與視覺檢查</h2>
+        <h3>Last-Good Preview</h3>
+        <pre><code>node bin\archify.mjs preview architecture input.json output.html ^
+  --quality showcase</code></pre>
+        <p>Preview 只監看指定 JSON，在隨機 <code>127.0.0.1</code> port 提供狀態頁。候選失敗、半寫入、刪除或過期時，瀏覽器與磁碟仍保留上一份驗證通過的版本。使用 Ctrl+C 停止。</p>
+        <ul>
+          <li>不要預設啟動，只有使用者明確要桌面互動式編圖時才用。</li>
+          <li>不適合 CI、無人值守、遠端分享或 mobile。</li>
+          <li><code>--no-open</code> 適合測試或使用者自行開啟印出的 URL。</li>
+          <li>Preview server 狀態不會進入最終 HTML。</li>
+        </ul>
+
+        <h3>Visual Check</h3>
+        <pre><code>node bin\archify.mjs visual-check output.html --json</code></pre>
+        <p>它會測量 1440×900、1600×1000、1920×1080、2048×1320 的 containment，並在最小與最大尺寸擷取 light／dark screenshots，產生四張 PNG、contact sheet 與 JSON receipt。</p>
+        <table>
+          <thead><tr><th>Exit</th><th>意義</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Containment 與 screenshots 成功，但 <code>visualReview</code> 仍為 <code>pending</code>。</td></tr>
+            <tr><td>1</td><td>發生 overflow 或 capture failure。</td></tr>
+            <tr><td>2</td><td>沒有可用 Chrome／Chromium，狀態為 skipped。</td></tr>
+          </tbody>
+        </table>
+        <p>真正的 <code>visual_review: passed</code> 必須由人或具視覺能力的工具實際檢查 screenshots／HTML 後才能宣告。</p>
+      </section>
+
+      <section id="viewer">
+        <h2>16. 互動 Viewer 操作</h2>
+        <table>
+          <thead><tr><th>操作</th><th>快捷鍵／方式</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>Diagram Guide</td><td><kbd>?</kbd></td><td>查看目前成品可用功能。</td></tr>
+            <tr><td>搜尋節點</td><td><kbd>/</kbd></td><td>依 label 或 stable ID 找節點。</td></tr>
+            <tr><td>Upstream／Downstream</td><td>聚焦節點後按操作</td><td>查看作者定義關係的可達範圍。</td></tr>
+            <tr><td>Route Probe</td><td><kbd>R</kbd></td><td>選兩端點，找作者關係上的最短有向路徑。</td></tr>
+            <tr><td>Semantic Lens</td><td><kbd>L</kbd></td><td>對比一或兩種語意角色。</td></tr>
+            <tr><td>Semantic Radar</td><td><kbd>M</kbd></td><td>查看全局與當前 viewport。</td></tr>
+            <tr><td>播放 Story</td><td><kbd>P</kbd></td><td>播放有限、作者定義的 guided views。</td></tr>
+            <tr><td>切換章節</td><td><kbd>[</kbd>／<kbd>]</kbd></td><td>前後切換 named view。</td></tr>
+            <tr><td>Presentation</td><td><kbd>F</kbd></td><td>進入簡報展示模式。</td></tr>
+            <tr><td>Visual Preset</td><td><kbd>S</kbd></td><td>循環切換視覺預設。</td></tr>
+            <tr><td>Theme</td><td><kbd>T</kbd></td><td>切換深／淺色。</td></tr>
+            <tr><td>Export</td><td><kbd>E</kbd></td><td>開啟匯出選單。</td></tr>
+            <tr><td>Zoom</td><td><kbd>+</kbd>／<kbd>-</kbd>／<kbd>0</kbd></td><td>放大、縮小、復位。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>穩定連結</h3>
+        <pre><code>#focus=api
+#focus=api&reach=downstream
+#relation=cache-read
+#route=web~db
+#lens=backend~database
+#view=request-path</code></pre>
+
+        <h3>匯出</h3>
+        <ul>
+          <li>完整圖：PNG、JPEG、WebP、雙主題 SVG。</li>
+          <li>有 trace 動態時可錄製 WebM。</li>
+          <li>Share Card：1200×630，適合 README、Release 與社群。</li>
+          <li>Route Share Card：只在 Route Probe 成功後提供，突出真實有向路徑。</li>
+          <li>Reach Share Card：顯示 authored upstream／downstream reachability，不應稱為 blast radius 或 runtime impact。</li>
+        </ul>
+        <p>Guide、Focus、Lens、Route、Story、Radar、Presentation 等暫時 viewer state 不會污染 canonical export。</p>
+      </section>
+
+      <section id="delta">
+        <h2>17. Architecture Delta：比較兩份架構快照</h2>
+        <pre><code>node bin\archify.mjs compare architecture ^
+  base.architecture.json ^
+  head.architecture.json ^
+  architecture-delta.html ^
+  --quality showcase --json</code></pre>
+        <p>輸出包含 Before／Delta／After 與機器可讀回執，依 stable ID 分類：</p>
+        <ul>
+          <li>Component：added、changed、removed、moved、evidence changed。</li>
+          <li>Connection：added、changed、removed、rerouted。</li>
+          <li>Boundary：scope 或 geometry 變更。</li>
+          <li>Presentation 與 provenance 變更分開記錄。</li>
+        </ul>
+        <span class="prompt-label">PR Review Prompt</span>
+        <pre><code>請使用 archify 比較 architecture/base.json 與 architecture/head.json。
+生成 Architecture Delta HTML 與 JSON receipt。
+請摘要：
+- 新增／刪除的元件
+- 拓撲變更
+- 語意 label 變更
+- 純 geometry 移動或 reroute
+- boundary scope 變更
+
+不得將 authored snapshots 說成已驗證的 runtime impact、
+風險、blast radius、merge safety 或 production truth。</code></pre>
+        <div class="callout warn">兩份 snapshot 必須有足夠的共用 component IDs，connections 需有穩定 ID。Boundary identity 保守地由 <code>kind + label</code> 推導。</div>
+      </section>
+
+      <section id="evidence">
+        <h2>18. 以真實 Repository 證據支撐 Architecture</h2>
+        <p>Architecture 可選擇加入 revision-pinned source evidence。JSON 的 <code>meta.repository</code> 指定公開 GitHub URL 與完整 commit SHA；component 可加入 1–3 個 repo-relative sources。命令必須提供本機 <code>--repo-root</code>。</p>
+        <pre><code>node bin\archify.mjs validate architecture repo-map.json ^
+  --repo-root D:\Projects\target-repo ^
+  --quality showcase --json
+
+node bin\archify.mjs deliver architecture repo-map.json repo-map.html ^
+  --repo-root D:\Projects\target-repo ^
+  --quality showcase --json</code></pre>
+        <p>Archify 會驗證：</p>
+        <ul>
+          <li>本機 Git origin 與 JSON 宣告 repository 是否一致。</li>
+          <li>完整 commit 是否存在。</li>
+          <li>檔案 blob 與行號範圍是否可被 Git 證明。</li>
+          <li>通過後才在 Semantic Passport 與 Node Finder 提供 source links。</li>
+        </ul>
+        <div class="callout danger"><strong>限制：</strong>目前 <code>--repo-root</code> 只支援 Architecture。不要因檔案位置或名稱相近，就推論 runtime causality。</div>
+      </section>
+
+      <section id="brands">
+        <h2>19. Brand Marks：顯示真實產品 Identity</h2>
+        <p>Archify 內建 107 個具 provenance 的向量品牌標記。Brand 只表達「這是哪個產品」，不能取代 node 的 type、label 或 relationship facts。</p>
+        <h3>搜尋內建品牌</h3>
+        <pre><code>node bin\archify.mjs brands "postgres" --json
+node bin\archify.mjs brands "Claude" --json
+node bin\archify.mjs brands --json</code></pre>
+        <p>將回傳 canonical ID 寫到 node：</p>
+        <pre><code>{
+  "id": "db",
+  "type": "database",
+  "label": "PostgreSQL",
+  "brand": "postgresql"
+}</code></pre>
+
+        <h3>擷取未知品牌</h3>
+        <pre><code>node bin\archify.mjs brands capture "https://partner.example.com" --json</code></pre>
+        <p>使用回傳的 digest-pinned object：</p>
+        <pre><code>"brand": {
+  "url": "https://partner.example.com",
+  "sha256": "&lt;captured digest&gt;"
+}</code></pre>
+        <ul>
+          <li>沒有 catalog match 且使用者沒有提供官方 URL 時，省略 brand。</li>
+          <li>不要替模糊角色如「database」自行指定品牌。</li>
+          <li>遠端 SVG 會被拒絕；未知 URL 只接受受限制的 raster 資料。</li>
+          <li>最終 HTML 會嵌入資產，開啟時不再向外抓取。</li>
+        </ul>
+      </section>
+
+      <section id="advanced">
+        <h2>20. 視覺、語言與進階設定</h2>
+        <h3>Visual Preset</h3>
+        <table>
+          <thead><tr><th>Preset</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>classic</code></td><td>預設；一般技術閱讀，light/dark 都以此開啟。</td></tr>
+            <tr><td><code>signal-flow</code></td><td>較明亮、適合展示流程與動態。</td></tr>
+            <tr><td><code>blueprint</code></td><td>高對比工程 review 與部署圖。</td></tr>
+            <tr><td><code>editorial</code></td><td>暖紙與深墨風格，適合設計評審、Release 與技術文件。</td></tr>
+          </tbody>
+        </table>
+        <p>預設應省略 <code>meta.visual_preset</code>；只有使用者明確要求時才指定。</p>
+
+        <h3>Animation</h3>
+        <pre><code>"meta": {
+  "animation": "trace"
+}</code></pre>
+        <p>動態預設關閉。<code>trace</code> 必須由使用者明確要求 demo／presentation 才啟用，並遵守 reduced motion；靜態語意仍須完整。</p>
+
+        <h3>Guided Views</h3>
+        <pre><code>"views": [
+  {
+    "id": "request-path",
+    "label": "主要請求路徑",
+    "focus": ["users", "gateway", "api", "db"],
+    "note": "從入口追蹤到持久化資料。"
+  }
+]</code></pre>
+        <p>最多五個。View 只聚焦既有事實，不建立新拓撲或因果。</p>
+
+        <h3>Legend</h3>
+        <ul>
+          <li>省略 <code>meta.legend</code>：預設 auto，只顯示實際使用的 kinds。</li>
+          <li><code>mode: "all"</code>：顯示該 renderer 全部穩定類型。</li>
+          <li><code>mode: "hidden"</code>：隱藏完整 legend。</li>
+          <li>Label override 只改讀者文字，不改語意類型。</li>
+        </ul>
+
+        <h3>繁體中文的重要限制</h3>
+        <p>Renderer 固定 UI 目前只支援 <code>meta.locale: "en"</code> 與 <code>"zh-CN"</code>。作者內容可以全部使用繁體中文，但不能將 <code>zh-TW</code> 寫入 Schema。</p>
+        <div class="callout warn">
+          <strong>繁體中文建議：</strong>標題、節點、關係、cards 與 views 使用繁體中文；省略 <code>meta.locale</code>。此時固定 Viewer UI 與 <code>&lt;html lang&gt;</code> 會回退英文，交付時應主動說明「並非完整本地化」。不要為了繁體中文而冒用 <code>zh-CN</code>。
+        </div>
+      </section>
+
+      <section id="ci">
+        <h2>21. CI 與團隊工作流程</h2>
+        <h3>建議儲存內容</h3>
+        <pre><code>docs\architecture\
+├─ system.architecture.json
+├─ system.architecture.html
+├─ system.architecture.receipt.json
+└─ visual-check\
+   ├─ screenshots...
+   ├─ contact-sheet.html
+   └─ receipt.json</code></pre>
+
+        <h3>PR Gate 建議</h3>
+        <ol>
+          <li>JSON source 納入 code review，HTML 視為確定性成品。</li>
+          <li>執行 <code>validate --quality showcase --json</code>。</li>
+          <li>使用 <code>deliver</code> 產生可信任 HTML 與 receipt。</li>
+          <li>若 runner 有 Chrome，執行 <code>visual-check</code>；沒有則明確標 skipped。</li>
+          <li>需要比較架構變更時，以 base／head snapshot 執行 <code>compare</code>。</li>
+          <li>不要在 CI 使用 <code>--open</code> 或 <code>preview</code>。</li>
+        </ol>
+
+        <span class="prompt-label">文件更新 Prompt</span>
+        <pre><code>請使用 archify 更新 docs/architecture/system.architecture.json。
+先比較目前 repository 與 JSON 中的 facts，
+只修改有程式碼或 deployment config 證據的元件與關係。
+保留 stable IDs，以便 Architecture Delta 可比較。
+完成後執行 showcase validate、deliver 與 visual-check，
+並提交 receipt；若 Chrome 不可用，標示 skipped。</code></pre>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>22. 疑難排解</h2>
+        <table>
+          <thead><tr><th>問題</th><th>處理方式</th></tr></thead>
+          <tbody>
+            <tr><td>AI 工具沒有啟動 Archify</td><td>明確說「請使用 archify Skill」；確認該 host 能探索 Skill。GitHub Copilot／Gemini CLI 若未原生識別，明確提供 <code>SKILL.md</code> 路徑與 CLI 命令。</td></tr>
+            <tr><td><code>doctor</code> 失敗</td><td>確認 Node.js ≥18、Skill package 完整，依失敗項目重新安裝。</td></tr>
+            <tr><td>Guide 推薦錯誤或 confidence low</td><td>改用更具體的 scenario，或直接指定 diagram type。</td></tr>
+            <tr><td>JSON Schema additional property</td><td>欄位不存在或拼錯；查 mode schema 與 common schema，不要自行發明欄位。</td></tr>
+            <tr><td>Showcase 只有 4 checks</td><td>這只是 basic validation，不是完整 showcase acceptance；確認 exact <code>meta.quality_profile</code> 與命令參數。</td></tr>
+            <tr><td>線穿過節點</td><td>先修 node spacing／主要路徑，再依 diagnostic 使用一個 route control；不要一次加多個猜測座標。</td></tr>
+            <tr><td>Label 遮住其他線</td><td>依順序移動 label、調整 route／spacing、最後才縮短文字；不可刪除有 protocol 或 direction 意義的 label。</td></tr>
+            <tr><td>桌面畫面有 scroll 或下方大片空白</td><td>調整 authored Y rhythm 與 viewBox；不可用 overflow:hidden、裁切、內部 scroller 或縮小字體假裝通過。</td></tr>
+            <tr><td><code>visual-check</code> exit 2</td><td>Chrome／Chromium 不可用；狀態是 skipped，不是 passed。</td></tr>
+            <tr><td><code>--repo-root</code> 失敗</td><td>檢查 Git origin、完整 SHA、blob、行號與 repo path；目前只支援 Architecture。</td></tr>
+            <tr><td>Brand capture 失敗</td><td>確認 URL 為使用者提供的官方 HTTPS 網站、非 private／link-local，內容是受支援 raster 且未變更。</td></tr>
+            <tr><td>繁體中文 locale 驗證失敗</td><td>不要使用 <code>zh-TW</code>；省略 locale，並說明 Viewer UI 回退英文。</td></tr>
+            <tr><td>Deliver 失敗後舊 HTML 還在</td><td>這是正常的原子保護；舊檔是最後一份可信成品。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="limits">
+        <h2>23. 產品邊界與限制</h2>
+        <ul>
+          <li>沒有一般用途的自動 layout；座標與版面判斷仍由所使用的 AI 助手負責。</li>
+          <li>沒有 Mermaid Parser；Mermaid 由 AI 助手讀取語意後重新 author。</li>
+          <li>沒有 YAML IR；JSON 是唯一正式 Typed Source。</li>
+          <li>不是 WYSIWYG editor，不提供 annotation／overlay 編輯模式。</li>
+          <li>沒有託管分享服務；分享方式是單檔 HTML 或匯出資產。</li>
+          <li>沒有專用 mobile 產品；窄螢幕只提供安全 containment 與基本操作。</li>
+          <li>沒有 PDF export 按鈕；使用瀏覽器列印並另存 PDF。</li>
+          <li>Route／Reach 只代表 authored topology，不代表真實 impact、風險或故障範圍。</li>
+          <li>Architecture Delta 比較 authored snapshots，不判斷 mergeability 或 production safety。</li>
+          <li>Validator 能證明結構與量測規則，不能取代人工視覺與技術事實 review。</li>
+        </ul>
+      </section>
+
+      <section id="quick">
+        <h2>24. Prompt 快速庫</h2>
+        <table>
+          <thead><tr><th>需求</th><th>可直接使用的 Prompt</th></tr></thead>
+          <tbody>
+            <tr><td>Repository 架構</td><td>請使用 archify 分析此 repo 的 runtime architecture，只保留 8–12 個核心元件、一條主路徑、外部依賴與有證據的邊界，交付 showcase HTML 與 receipt。</td></tr>
+            <tr><td>微服務架構</td><td>請使用 archify 建立 Architecture，突出 API Gateway 到核心服務與資料庫的主線，將 event bus 與 worker 放在次要 async branch。</td></tr>
+            <tr><td>CI/CD</td><td>請使用 archify 建立 Workflow，以 lanes 表示 Developer、CI、Security、Approver 與 Runtime，分離 happy path、failure 與 rollback。</td></tr>
+            <tr><td>API 呼叫鏈</td><td>請使用 archify 建立 Sequence，顯示 request、auth、cache miss、DB fallback、async trace 與 return。</td></tr>
+            <tr><td>資料血緣</td><td>請使用 archify 建立 Data Flow，標記 sources、transformations、stores、consumers、PII 與跨邊界 movement。</td></tr>
+            <tr><td>狀態機</td><td>請使用 archify 建立 Lifecycle，區分 active、waiting、retryable failure、cancelled、expired 與 success。</td></tr>
+            <tr><td>Mermaid 美化</td><td>請使用 archify 讀取這段 Mermaid 的拓撲與語意，重新 author 成合適的 Typed JSON 與互動 HTML，不保留 Mermaid styling。</td></tr>
+            <tr><td>部署 Ownership</td><td>請使用 deployment-ownership profile 建立 Production Architecture；缺少 owner、region 或 crossing mechanism 時先列出缺口，不得猜測。</td></tr>
+            <tr><td>PR 架構差異</td><td>請使用 archify compare 比較 base/head Architecture，以 stable IDs 分類 semantic、topology、scope、geometry 與 presentation 變更。</td></tr>
+            <tr><td>加入 Story</td><td>請為這份 Archify 圖新增最多三個 guided views：主要路徑、安全邊界、例外恢復；不得改變拓撲。</td></tr>
+            <tr><td>品牌標記</td><td>請先用 archify brands 查詢產品 canonical ID，只為真實具名產品加入 brand，不要替通用角色推測品牌。</td></tr>
+            <tr><td>視覺驗收</td><td>請在 deliver 後執行 visual-check，檢查 contact sheet 的 light/dark、線路、標籤、第一屏 containment；誠實回報 passed、failed 或 skipped。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>標準交付回報格式</h3>
+        <pre><code>diagram_type: architecture|workflow|sequence|dataflow|lifecycle
+output: D:\absolute\path\diagram.html
+specification_sha256: ...
+artifact_sha256: ...
+validation: 9/9 showcase, 0 errors, 0 warnings
+visual_review: passed | skipped (image reader unavailable) | failed
+correction_rounds: 0 | 1 | 2</code></pre>
+        <p class="small"><strong>分析來源：</strong>本手冊依 <a href="https://github.com/tt-a1i/archify">tt-a1i/archify</a> commit <code>9a5060566c832832fb843e457e58c8ee6bac82fd</code>，實際檢視 README、SKILL.md、Schemas、Authoring／Delivery／Viewer contracts、CLI 原始碼、五種 JSON examples、Architecture Delta、Brand Marks、Changelog、Product、Roadmap 與 Contributing 文件，並實際執行 doctor、guide、brands、demo、validate、deliver 與 compare。</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    本文件為依指定 repository 原始碼整理的非官方繁體中文使用手冊。Archify 持續開發中；升級後請以安裝包內最新 SKILL.md、Schema、CLI --help 與契約文件為準。
+  </footer>
+</body>
+</html>
